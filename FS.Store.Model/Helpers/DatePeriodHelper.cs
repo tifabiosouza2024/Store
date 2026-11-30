@@ -1,0 +1,76 @@
+﻿using FS.Store.Model.Enums;
+
+namespace FS.Store.Model.Helpers
+{
+    public static class DatePeriodHelper
+    {
+        public static void Adjust(ref DateTime? startDate, ref DateTime? endDate, ref DatePeriodEnum? period)
+        {
+            var today = DateTime.Today;
+
+            period ??= DatePeriodEnum.CurrentMonth;
+
+            var (start, end) = GetPeriod(period.Value, today);
+
+            startDate ??= start;
+            endDate ??= end;
+        }
+
+        private static (DateTime? Start, DateTime? End) GetPeriod(DatePeriodEnum period, DateTime today)
+        {
+            return period switch
+            {
+                DatePeriodEnum.CurrentMonth => (
+                    FirstDayOfMonth(today),
+                    today
+                ),
+
+                DatePeriodEnum.PreviousMonth => (
+                    FirstDayOfMonth(today.AddMonths(-1)),
+                    LastDayOfMonth(today.AddMonths(-1))
+                ),
+
+                DatePeriodEnum.Today => (
+                    today,
+                    today
+                ),
+
+                DatePeriodEnum.CurrentWeek => (
+                    FirstDayOfWeek(today),
+                    today
+                ),
+
+                DatePeriodEnum.PreviousWeek => (
+                    FirstDayOfWeek(today).AddDays(-7),
+                    FirstDayOfWeek(today).AddDays(-1)
+                ),
+
+                DatePeriodEnum.CurrentYear => (
+                    new DateTime(today.Year, 1, 1),
+                    today
+                ),
+
+                DatePeriodEnum.PreviousYear => (
+                    new DateTime(today.Year - 1, 1, 1),
+                    new DateTime(today.Year - 1, 12, 31)
+                ),
+
+                DatePeriodEnum.AllTime => (
+                    null,
+                    null
+                ),
+
+                _ => throw new ArgumentOutOfRangeException(nameof(period), period, "Invalid date period.")
+            };
+        }
+
+        private static DateTime FirstDayOfMonth(DateTime date)
+            => new(date.Year, date.Month, 1);
+
+        private static DateTime LastDayOfMonth(DateTime date)
+            => FirstDayOfMonth(date).AddMonths(1).AddDays(-1);
+
+        private static DateTime FirstDayOfWeek(DateTime date)
+            => date.Date.AddDays(-((int)date.DayOfWeek + 6) % 7);
+    }
+}
