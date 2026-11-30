@@ -35,6 +35,7 @@ namespace FS.Store.DAL.Interfaces
 
         Task<long> LongCountAsync(Expression<Func<Entity, bool>>? filter = null);
 
+        Task<decimal> SumAsync(Expression<Func<Entity, decimal>> selector, Expression<Func<Entity, bool>>? filter = null);
         Task SaveChangesAsync();
     }
 }

@@ -5,7 +5,7 @@
 }
 
 <div class="container-fluid">
-    <form asp-action="Close" asp-controller="CashSession" method="post" id="closingForm">
+    <form method="post" id="closingForm">
         <input type="hidden" asp-for="CashRegisterSessionId" />
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
@@ -25,26 +25,32 @@
 
         <!-- Informações da sessão -->
         <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Informações da sessão
+                </h5>
+            </div>
             <div class="card-body">
-                <div class="row align-items-center">
-                    <div class="col-md-4 mb-3 mb-md-0">
+                <div class="row g-3">
+                    <div class="col-md-3">
                         <small class="text-muted d-block">Sessão de caixa</small>
                         <strong>#@Model.CashRegisterSessionId</strong>
                     </div>
-                    <div class="col-md-4 mb-3 mb-md-0">
-                        <small class="text-muted d-block">Abertura</small>
-                        <strong>
-                            @Model.OpenedAt.ToString("dd/MM/yyyy HH:mm")
-                        </strong>
-                    </div>
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <small class="text-muted d-block">Valor inicial</small>
-                        <h4 class="mb-0 text-primary">
-                            @Model.OpeningAmount.ToString("C")
-                        </h4>
-                        <input type="hidden" asp-for="OpeningAmount" />
+                        <strong class="text-primary">@Model.OpeningAmount.ToString("C")</strong>
                     </div>
-
+                    <div class="col-md-3">
+                        <label asp-for="OpenedAt" class="form-label fw-semibold">Data e hora de abertura</label>
+                        <input asp-for="OpenedAt" type="datetime-local" class="form-control" />
+                        <span asp-validation-for="OpenedAt" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="ClosedAt" class="form-label fw-semibold">Data e hora de fechamento</label>
+                        <input asp-for="ClosedAt" type="datetime-local" class="form-control" />
+                        <span asp-validation-for="ClosedAt" class="text-danger"></span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -65,8 +71,9 @@
                             <small class="text-muted d-block">
                                 Valor informado na abertura de caixa:
                             </small>
-                            <strong class="fs-5">
-                                @Model.OpeningAmount.ToString("C")
+                            <strong class="fs-5 editable-value" ondblclick="editValue(this)">
+                                <span class="value-label">@Model.OpeningAmount.ToString("C")</span>
+                                <input asp-for="OpeningAmount" class="form-control price d-none" inputmode="decimal" placeholder="0,00" autocomplete="off" />
                             </strong>
                         </div>
                     </div>
@@ -85,7 +92,7 @@
                         {
                             <div class="card-body">
                                 <div class="alert alert-light border mb-3">
-                                    <label asp-for="CashAmount" class="form-label fw-semibold">
+                                    <label class="form-label fw-semibold">
                                         Dinheiros adicionado ao caixa:
                                     </label>
                                     @foreach (var suply in Model.CashMovements.Where(c => c.CashMovementType == CashMovementTypeEnum.CashInflows))
@@ -104,7 +111,7 @@
                         {
                             <div class="card-body">
                                 <div class="alert alert-light border mb-3">
-                                    <label asp-for="CashAmount" class="form-label fw-semibold">
+                                    <label class="form-label fw-semibold">
                                         Sangria (Dinheiro retirado do caixa):
                                     </label>
                                     @foreach (var suply in Model.CashMovements.Where(c => c.CashMovementType == CashMovementTypeEnum.Withdrawal))
@@ -123,7 +130,7 @@
                         {
                             <div class="card-body">
                                 <div class="alert alert-light border mb-3">
-                                    <label asp-for="CashAmount" class="form-label fw-semibold">
+                                    <label class="form-label fw-semibold">
                                         Despesas pagas em dinheiro:
                                     </label>
                                     @foreach (var suply in Model.CashMovements.Where(c => c.CashMovementType == CashMovementTypeEnum.Expense))
@@ -184,6 +191,7 @@
                             @for (int i = 0; i < Model.Terminals.Count; i++)
                             {
                                 <div class="terminal-item border rounded-3 p-3 mb-3">
+                                    <input type="hidden" asp-for="Terminals[i].CashClosingTerminalId" />
                                     <input type="hidden" asp-for="Terminals[i].PaymentTerminalId" />
                                     <input type="hidden" asp-for="Terminals[i].TerminalName" />
                                     <input type="hidden" asp-for="Terminals[i].ProviderName" />
@@ -197,17 +205,17 @@
 
                                     <div class="row g-3">
                                         <div class="col-md-4">
-                                            <label class="form-label">Crédito</label>
-                                            <div class="input-group">
-                                                <span class="input-group-text">R$</span>
-                                                <input asp-for="Terminals[i].CreditAmount" class="form-control price terminal-value" inputmode="decimal" autocomplete="off" />
-                                            </div>
-                                        </div>
-                                        <div class="col-md-4">
                                             <label class="form-label">Débito</label>
                                             <div class="input-group">
                                                 <span class="input-group-text">R$</span>
                                                 <input asp-for="Terminals[i].DebitAmount" class="form-control price terminal-value" inputmode="decimal" autocomplete="off" />
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">Crédito</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">R$</span>
+                                                <input asp-for="Terminals[i].CreditAmount" class="form-control price terminal-value" inputmode="decimal" autocomplete="off" />
                                             </div>
                                         </div>
                                         <div class="col-md-4">
@@ -271,12 +279,56 @@
                     <div class="card-body">
                         <div class="mb-3">
                             <small class="text-muted d-block">
+                                Data:
+                            </small>
+                            <strong id="openedAt">
+                                @Model.OpenedAt.ToString("d")
+                            </strong>
+                        </div>
+
+                        <div class="mb-3">
+                            <small class="text-muted d-block">
                                 Abertura:
                             </small>
                             <strong id="opened">
                                 @Model.OpeningAmount.ToString("c")
                             </strong>
                         </div>
+
+                        <div class="mb-3">
+                            <small class="text-muted d-block">
+                                Total Débito:
+                            </small>
+                            <strong id="summaryDebit">
+                                R$ 0,00
+                            </strong>
+                        </div>
+                        <div class="mb-3">
+                            <small class="text-muted d-block">
+                                Total Crédito
+                            </small>
+                            <strong id="summaryCredit">
+                                R$ 0,00:
+                            </strong>
+                        </div>
+                        <div class="mb-3">
+                            <small class="text-muted d-block">
+                                Total Pix:
+                            </small>
+                            <strong id="summaryPix">
+                                R$ 0,00
+                            </strong>
+                        </div>
+
+                        <div class="mb-3">
+                            <small class="text-muted d-block">
+                                Fechamento:
+                            </small>
+                            <strong id="summaryCash">
+                                R$ 0,00
+                            </strong>
+                        </div>
+
                         <div class="mb-3">
                             <small class="text-muted d-block">
                                 Total de Suprimentos:
@@ -285,6 +337,7 @@
                                 @Model.CashMovements.Where(c => c.CashMovementType == CashMovementTypeEnum.CashInflows).Sum(c => c.Amount).ToString("c")
                             </strong>
                         </div>
+
                         <div class="mb-3">
                             <small class="text-muted d-block">
                                 Total de Sangrias:
@@ -301,38 +354,6 @@
                                 @Model.CashMovements.Where(c => c.CashMovementType == CashMovementTypeEnum.Expense).Sum(c => c.Amount).ToString("c")
                             </strong>
                         </div>
-                        <div class="mb-3">
-                            <small class="text-muted d-block">
-                                Fechamento:
-                            </small>
-                            <strong id="summaryCash">
-                                R$ 0,00
-                            </strong>
-                        </div>
-                        <div class="mb-3">
-                            <small class="text-muted d-block">
-                                Total Crédito
-                            </small>
-                            <strong id="summaryCredit">
-                                R$ 0,00:
-                            </strong>
-                        </div>
-                        <div class="mb-3">
-                            <small class="text-muted d-block">
-                                Total Débito:
-                            </small>
-                            <strong id="summaryDebit">
-                                R$ 0,00
-                            </strong>
-                        </div>
-                        <div class="mb-3">
-                            <small class="text-muted d-block">
-                                Total Pix:
-                            </small>
-                            <strong id="summaryPix">
-                                R$ 0,00
-                            </strong>
-                        </div>
                         <hr />
                         <small class="text-muted d-block">
                             Valor total da venda
@@ -345,7 +366,7 @@
                     <div class="card-footer bg-white p-3">
                         <button type="button" class="btn btn-success btn-lg w-100" data-bs-toggle="modal" data-bs-target="#confirmClosingModal">
                             <i class="bi bi-check-circle me-2"></i>
-                            Confirmar fechamento
+                            Continuar
                         </button>
                         <small class="text-muted d-block text-center mt-2">
                             Confira os valores antes de finalizar.
@@ -357,7 +378,7 @@
 
         <!-- Modal de confirmação -->
         <div class="modal fade" id="confirmClosingModal" tabindex="-1">
-            <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
                 <div class="modal-content border-0 shadow">
                     <div class="modal-header">
                         <h5 class="modal-title">
@@ -369,16 +390,20 @@
                     <div class="modal-body">
                         <p class="mb-0">
                             Ao confirmar, a sessão será encerrada e não poderá
-                            mais receber movimentações.
+                            mais receber movimentações. Você também poderá salvar a sessão.
                         </p>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
                             Revisar valores
                         </button>
-                        <button type="submit" class="btn btn-success">
+                        <button type="submit" class="btn btn-success" asp-action="Close" asp-controller="CashSession">
                             <i class="bi bi-check-lg me-1"></i>
                             Sim, fechar caixa
+                        </button>
+                        <button type="submit" class="btn btn-primary" asp-action="Save" asp-controller="CashSession">
+                            <i class="bi bi-save me-1"></i>
+                            Salvar
                         </button>
                     </div>
                 </div>
@@ -392,6 +417,7 @@
 @section Scripts {
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+
             const form = document.getElementById('closingForm');
 
             if (!form) return;
@@ -446,15 +472,18 @@
             }
 
             function updateSummary() {
+                console.log('chamou updateSummary')
                 updateTerminalTotals();
 
                 const cash = parseValue(form.querySelector('#CashAmount'));
+                const opened = parseValue(form.querySelector('#OpeningAmount'));
+                console.log('opened')
+                console.log(opened)
 
                 const credit = sum('[id$="_CreditAmount"]');
                 const debit = sum('[id$="_DebitAmount"]');
                 const pix = sum('[id$="_PixAmount"]');
 
-                const opened = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.OpeningAmount));
                 const withdrawals = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Withdrawals));
                 const expenses = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Expenses));
                 const suplys = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Supplys));
@@ -463,6 +492,7 @@
                 document.getElementById('summaryCredit').textContent = currency.format(credit);
                 document.getElementById('summaryDebit').textContent = currency.format(debit);
                 document.getElementById('summaryPix').textContent = currency.format(pix);
+                document.getElementById('opened').textContent = currency.format(opened);
 
                 document.getElementById('summaryTotal').textContent = currency.format(
                     cash + credit + debit + pix + withdrawals + expenses - suplys - opened
@@ -488,5 +518,16 @@
                 }))
             );
         });
+
+        $(document).ready(function () {
+            $("#CashAmount").focus().select()
+        });
+        function editValue(element) {
+            const label = $(element).find(".value-label");
+            const input = $(element).find("input");
+
+            label.addClass("d-none");
+            input.removeClass("d-none").trigger("focus").select();
+        }
     </script>
 }

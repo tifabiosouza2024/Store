@@ -1,4 +1,6 @@
-﻿namespace FS.Store.Core.Exceptions
+﻿using System.Diagnostics.CodeAnalysis;
+
+namespace FS.Store.Core.Exceptions
 {
 
     public abstract class BaseException : Exception
@@ -14,7 +16,7 @@
         {
         }
 
-        public static void ThrowIfNull(object? value, string message)
+        public static void ThrowIfNull([NotNull] object? value, string message)
         {
             if (value is null)
                 throw new InvalidOperationException(message);

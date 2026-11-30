@@ -69,11 +69,11 @@
                         Data e hora de abertura
                     </label>
                     <div class="input-group input-group-lg w-100 w-md-25">
-                       <input asp-for="OpenedAt" asp-format="{0:yyyy-MM-ddTHH:mm}" type="datetime-local" class="form-control" type="datetime-local" max="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
+                        <input asp-for="OpenedAt" asp-format="{0:yyyy-MM-ddTHH:mm}" type="datetime-local" class="form-control" max="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
                     </div>
                     <span asp-validation-for="OpenedAt" class="text-danger small"></span>
                     <div class="form-text">
-                        Informe o número do caixa que está sendo aberto.
+                        Informe a data de abertura do caixa.
                     </div>
                 </div>
                 <div class="mb-4">
@@ -130,6 +130,9 @@
             if (e.key === 'Enter') {
                 e.preventDefault();
             }
+        });
+        $(document).ready(function () {
+            $("#Amount").focus().select();
         });
     </script>
 }

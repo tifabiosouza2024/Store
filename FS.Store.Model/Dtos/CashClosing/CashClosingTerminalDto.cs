@@ -2,6 +2,7 @@
 {
     public class CashClosingTerminalDto
     {
+        public long CashClosingTerminalId { get; set; }
         public Guid PaymentTerminalId { get; set; }
 
         public string? TerminalName { get; set; }

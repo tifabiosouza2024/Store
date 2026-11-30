@@ -9,6 +9,7 @@
         public long CashRegisterSessionId { get; set; }
 
         public DateTime OpenedAt { get; set; }
+        public DateTime ClosedAt { get; set; }
 
         public decimal CashAmount { get; set; }
 

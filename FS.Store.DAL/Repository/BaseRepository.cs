@@ -152,6 +152,9 @@ namespace FS.Store.DAL.Repository
 
             throw new RepositoryException("Tipo de Id não identificado");
         }
+
+        public Task<decimal> SumAsync(Expression<Func<Entity, decimal>> selector, Expression<Func<Entity, bool>>? filter = null)
+            => Queryable(filter).SumAsync(selector);
         #endregion
 
     }

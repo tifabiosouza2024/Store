@@ -46,5 +46,8 @@ namespace FS.Store.Core.Service
 
         public Task SaveChangesAsync()
             => repository.SaveChangesAsync();
+
+        public Task<decimal> SumAsync(Expression<Func<Entity, decimal>> selector, Expression<Func<Entity, bool>>? filter = null)
+            => repository.SumAsync(selector, filter);
     }
 }

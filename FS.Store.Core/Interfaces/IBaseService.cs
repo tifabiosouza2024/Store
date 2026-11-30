@@ -34,7 +34,7 @@ namespace FS.Store.Core.Interfaces
             , bool asNoTracking = false);
 
         Task<long> LongCountAsync(Expression<Func<Entity, bool>>? filter = null);
-
+        Task<decimal> SumAsync(Expression<Func<Entity, decimal>> selector, Expression<Func<Entity, bool>>? filter = null);
         Task SaveChangesAsync();
     }
 }

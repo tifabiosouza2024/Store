@@ -58,7 +58,7 @@
                         @Html.AntiForgeryToken()
                         <input type="hidden" asp-for="CashSessionId" />
                         <input type="hidden" asp-for="CashSessionNumber" />
-                        
+
                         <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
                         <!-- Valor -->
                         <div class="mb-4">
@@ -78,6 +78,7 @@
                                 Descrição
                             </label>
                             <textarea asp-for="Description" class="form-control" rows="3" maxlength="500" placeholder="Informe o motivo da despesa..." required data-val="true" data-val-required="Informe o motivo da despesa."></textarea>
+                            <div id="DescriptionSuggestions" class="list-group position-absolute w-100 shadow-sm" style="z-index:1050; display:none;"></div>
                             <span asp-validation-for="Description" class="text-danger small"></span>
                         </div>
                         <hr class="my-4" />
@@ -97,3 +98,13 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script type="text/javascript" src="~/js/admin/expense-autocomplete.js"></script>
+    <script>
+        $(document).ready(function () {
+
+            $("#Amount").focus();
+        })
+    </script>
+}

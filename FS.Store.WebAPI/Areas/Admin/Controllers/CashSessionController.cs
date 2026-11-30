@@ -6,6 +6,7 @@ using FS.Store.Model.Elements;
 using FS.Store.Model.Entity;
 using FS.Store.Model.Enums;
 using FS.Store.Model.Extensions;
+using FS.Store.Model.Helpers;
 using FS.Store.WebAPI.Areas.Admin.ViewModels;
 using FS.Store.WebAPI.Extensions;
 using FS.Store.WebAPI.Services.Interface;
@@ -174,6 +175,24 @@ namespace FS.Store.WebAPI.Areas.Admin.Controllers
             currentCashSessionService.Clear();
             return RedirectToAction("Index");
         }
+        [HttpPost]
+        public async Task<IActionResult> Save(CashClosingViewModel sessionVM)
+        {
+            if (!ModelState.IsValid)
+            {
+                var session = await cashRegisterSessionService.GetToClose(sessionVM.CashRegisterSessionId);
+                if (session == null)
+                    return this.RedirectAdminToBadRequest("Este caixa não está disponível para ser fechado.");
+
+                await GetCashCloseSessionViewModel(sessionVM, session);
+
+                return View(sessionVM);
+            }
+
+            await cashSessionHelper.CloseSessionAsync(sessionVM.ToDto<CashClosingDto>(), save: true);
+
+            return RedirectToAction("Index");
+        }
 
         private async Task GetCashCloseSessionViewModel(CashClosingViewModel sessionVM, CashRegisterSession session)
         {
@@ -183,29 +202,53 @@ namespace FS.Store.WebAPI.Areas.Admin.Controllers
             sessionVM.OpeningAmount = session.OpeningAmount;
             sessionVM.CashRegisterSessionId = session.Id;
             sessionVM.OpenedAt = session.OpenedAt;
-            if (operation?.PaymentTerminals != null)
+            sessionVM.ClosedAt = session.OpenedAt.Date.Add(DateTime.Now.TimeOfDay);
+            sessionVM.CashAmount = session.CashClosing?.CashAmount ?? 0;
+
+            if (sessionVM.Terminals.Count == 0 && operation?.PaymentTerminals != null)
             {
                 foreach (var terminal in operation.PaymentTerminals.OrderBy(c => c.Name))
                 {
+                    var ct = session.CashClosingTerminals.FirstOrDefault(t => t.PaymentTerminalId == terminal.Id);
                     sessionVM.Terminals.Add(new CashClosingTerminalViewModel()
                     {
+                        CashClosingTerminalId = ct?.Id ?? 0,
                         PaymentTerminalId = terminal.Id,
                         TerminalName = terminal.Name,
                         ProviderName = terminal.PaymentProvider?.Name,
-                        ProviderLogo = terminal.PaymentProvider?.LogoIcon
+                        ProviderLogo = terminal.PaymentProvider?.LogoIcon,
+                        CreditAmount = ct?.CreditAmount ?? 0,
+                        DebitAmount = ct?.DebitAmount ?? 0,
+                        PixAmount = ct?.PixAmount ?? 0,
                     });
                 }
             }
             sessionVM.CashMovements = [.. session.CashMovements];
         }
 
-        public async Task<IActionResult> History(int page, int qttPerPage)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Reopen(long? id)
+        {
+            await cashSessionHelper.Reopen(id);
+            return RedirectToAction(nameof(Index));
+        }
+        public async Task<IActionResult> History(int page, int qttPerPage, DateTime? startDate, DateTime? endDate, DatePeriodEnum? period)
         {
             var sorting = this.GetSorting();
-            Pagination<CashRegisterSession> result = await cashRegisterSessionService.GetAllPagedAsync(page, qttPerPage, sorting, q => q.OrderByDescending(o => o.Id));
+            DatePeriodHelper.Adjust(ref startDate, ref endDate, ref period);
+
+            Pagination<CashRegisterSession> result = await cashRegisterSessionService.GetAllPagedAsync(page, qttPerPage, startDate, endDate
+                , sorting, q => q.OrderByDescending(o => o.OpenedAt));
+
+            decimal totalAmount = await cashRegisterSessionService.SumTotalSalesAsync(startDate, endDate);
             var vm = new CashSessionHistoryViewModel()
             {
-                Pagination = result
+                Pagination = result,
+                EndDate = endDate,
+                StartDate = startDate,
+                Period = period,
+                TotalAmount = totalAmount
             };
             return View(vm);
         }
