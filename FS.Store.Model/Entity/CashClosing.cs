@@ -18,39 +18,74 @@ namespace FS.Store.Model.Entity
         {
             this.Terminals = [];
         }
+        /// <summary>
+        /// Data hora de fechamento do caixa
+        /// </summary>
         [Column("closed_at", TypeName = "datetime(0)")]
         [Comment("Data/Hora de fechamento")]
         [DataType(DataType.DateTime)]
         public DateTime ClosedAt { get; set; }
 
+        /// <summary>
+        /// Valor total em dinheiro encontrado no caixa na hora do fechamento
+        /// </summary>
         [Column("cash_closing_amount", TypeName = "decimal(10,2)")]
         [Comment("Valor total em dinheiro encontrado no fechamento do caixa")]
         public decimal CashAmount { get; set; }
 
+        /// <summary>
+        /// Valor total em crédito passado em todas as maquininhas da sessão de caixa.
+        /// </summary>
         [Column("total_credit", TypeName = "decimal(10,2)")]
         [Comment("Valor total de crédito passado em todas as maquininhas")]
         public decimal TotalCredit { get; set; }
 
+        /// <summary>
+        /// Valor total de débito passado em todas as maquininhas da sessão de caixa.
+        /// </summary>
         [Column("total_debit", TypeName = "decimal(10,2)")]
         [Comment("Valor total de débito passado em todas as maquininhas")]
         public decimal TotalDebit { get; set; }
+
+        /// <summary>
+        /// Valor total de pix recebido em todas as maquininhas da sessão de caixa.
+        /// </summary>
 
         [Column("total_pix", TypeName = "decimal(10,2)")]
         [Comment("Valor total de PIX recebido em todas as maquininhas")]
         public decimal TotalPix { get; set; }
 
+        /// <summary>
+        /// Valor total pago em dinheiro sobre despesas.
+        /// </summary>
         [Column("total_expenses", TypeName = "decimal(10,2)")]
         [Comment("Valor total de despesas pago em dinheiro")]
         public decimal TotalExpenses { get; set; }
 
+        /// <summary>
+        /// Valor total de saques realizados em dinheiro na sessão de caixa.
+        /// </summary>
         [Column("total_withdrawal", TypeName = "decimal(10,2)")]
         [Comment("Valor total de saques realizado em dinheiro")]
         public decimal TotalWithdrawal { get; set; }
 
+        /// <summary>
+        /// Valor total de aporte em dinheiro inseridos na sessão de caixa.
+        /// </summary>
         [Column("total_cash_inflows", TypeName = "decimal(10,2)")]
         [Comment("Valor total de aportes em dinheiro")]
         public decimal TotalCashInflows { get; set; }
 
+        /// <summary>
+        /// Valor total de venda em dinheiro
+        /// </summary>
+        [Column("total_sale_by_cash", TypeName = "decimal(10,2)")]
+        [Comment("Valor total da venda em dinheiro")]
+        public decimal TotalSaleByCash { get; private set; }
+
+        /// <summary>
+        /// Observações para o fechamento.
+        /// </summary>
         [Column("notes")]
         [Comment("Observações sobre o fechamento")]
         [StringLength(255)]
@@ -75,5 +110,17 @@ namespace FS.Store.Model.Entity
         /// </summary>
         public decimal ClosingTotalSales
             => CashAmount + TotalPix + TotalCredit + TotalDebit + TotalExpenses + TotalWithdrawal;
+
+        /// <summary>
+        /// Aplica ao TotalSaleByCash o resultado de:
+        /// <para>
+        /// (valor em dinheiro + total de despesas + total de sangrias) - (valor de abertura + total de entradas)
+        /// </para><para>
+        /// (CashAmount + TotalExpenses + TotalWithdrawal) - (openedAmount + TotalCashInflows)
+        /// </para>
+        /// </summary>
+        /// <param name="openedAmount"></param>
+        public void SetTotalSalesByCash(decimal openedAmount)
+            => TotalSaleByCash = (CashAmount + TotalExpenses + TotalWithdrawal) - openedAmount - TotalCashInflows;
     }
 }

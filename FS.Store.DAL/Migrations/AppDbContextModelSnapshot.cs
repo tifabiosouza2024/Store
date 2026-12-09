@@ -94,6 +94,11 @@ namespace FS.Store.DAL.Migrations
                         .HasColumnName("total_pix")
                         .HasComment("Valor total de PIX recebido em todas as maquininhas");
 
+                    b.Property<decimal>("TotalSaleByCash")
+                        .HasColumnType("decimal(10,2)")
+                        .HasColumnName("total_sale_by_cash")
+                        .HasComment("Valor total da venda em dinheiro");
+
                     b.Property<decimal>("TotalWithdrawal")
                         .HasColumnType("decimal(10,2)")
                         .HasColumnName("total_withdrawal")

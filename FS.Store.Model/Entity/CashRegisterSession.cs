@@ -20,6 +20,7 @@ namespace FS.Store.Model.Entity
             CashMovements = [];
             CashClosingTerminals = [];
         }
+
         [Column("opened_at", TypeName = "datetime(0)")]
         [Comment("Data/Hora de abertura")]
         [DataType(DataType.DateTime)]
@@ -78,6 +79,6 @@ namespace FS.Store.Model.Entity
         /// retorna o balanço, obtendo os valores do fechamento subtraindo o valor de entrada, resultando no total vendido.
         /// </summary>
         public decimal ClosingTotalSales
-            => (CashClosing?.ClosingTotalSales ?? 0) - OpeningAmount;
+            => (CashClosing?.ClosingTotalSales ?? 0) - OpeningAmount - (CashClosing?.TotalCashInflows ?? 0);
     }
 }

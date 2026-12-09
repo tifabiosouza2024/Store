@@ -179,54 +179,130 @@
     <!-- Resumo financeiro -->
     <div class="row g-3 mb-4">
 
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="text-muted small mb-2">
-                        <i class="bi bi-wallet2 me-1"></i> Valor de abertura
+        <div class="row g-3 mb-1">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="text-muted small mb-2">
+                            <i class="bi bi-wallet2 me-1"></i> Valor de abertura
+                        </div>
+                        <h4 class="mb-0">
+                            @Model.OpeningAmount.ToString("C2")
+                        </h4>
                     </div>
-                    <h4 class="mb-0">
-                        @Model.OpeningAmount.ToString("C2")
-                    </h4>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="text-muted small mb-2">
+                            <i class="bi bi-wallet2 me-1"></i> Valor de Fechamento
+                        </div>
+                        <h4 class="mb-0">
+                            @Model.CashClosing?.CashAmount.ToString("C2")
+                        </h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="text-muted small mb-2">
+                            <i class="bi bi-cart-check me-1"></i> Total vendido
+                        </div>
+                        <h4 class="mb-0 text-success">
+                            @Model.TotalSales.ToString("C2")
+                        </h4>
+                    </div>
                 </div>
             </div>
         </div>
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="text-muted small mb-2">
-                        <i class="bi bi-cart-check me-1"></i> Total vendido
+        <div class="row g-3 mb-1">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="text-muted small mb-2">
+                            <i class="bi bi-cart-check me-1"></i> Total vendido em dinheiro
+                        </div>
+                        <h4 class="mb-0 text-success">
+                            @Model.CashClosing?.TotalSaleByCash.ToString("C2")
+                        </h4>
                     </div>
-                    <h4 class="mb-0 text-success">
-                        @Model.TotalSales.ToString("C2")
-                    </h4>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="text-muted small mb-2">
+                            <i class="bi bi-cart-check me-1"></i> Total vendido em Débito
+                        </div>
+                        <h4 class="mb-0 text-success">
+                            @Model.CashClosing?.TotalDebit.ToString("C2")
+                        </h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="text-muted small mb-2">
+                            <i class="bi bi-cart-check me-1"></i> Total vendido em Crédito
+                        </div>
+                        <h4 class="mb-0 text-success">
+                            @Model.CashClosing?.TotalCredit.ToString("C2")
+                        </h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="text-muted small mb-2">
+                            <i class="bi bi-cart-check me-1"></i> Total vendido em Pix
+                        </div>
+                        <h4 class="mb-0 text-success">
+                            @Model.CashClosing?.TotalPix.ToString("C2")
+                        </h4>
+                    </div>
                 </div>
             </div>
         </div>
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="text-muted small mb-2">
-                        <i class="bi bi-arrow-down-circle me-1"></i> Suprimentos
+        <div class="row g-3 mb-1">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="text-muted small mb-2">
+                            <i class="bi bi-arrow-down-circle me-1"></i> Suprimentos
+                        </div>
+                        <h4 class="mb-0 text-success">
+                            @Model.CashMovements.Where(c => c.CashMovementType == CashMovementTypeEnum.CashInflows).Sum(c => c.Amount).ToString("C2")
+                        </h4>
                     </div>
-                    <h4 class="mb-0 text-success">
-                        @Model.CashMovements.Where(c => c.CashMovementType == CashMovementTypeEnum.CashInflows).Sum(c => c.Amount).ToString("C2")
-                    </h4>
                 </div>
             </div>
-        </div>
 
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="text-muted small mb-2">
-                        <i class="bi bi-arrow-up-circle me-1"></i> Sangrias e despesas
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="text-muted small mb-2">
+                            <i class="bi bi-arrow-up-circle me-1"></i> Sangrias
+                        </div>
+                        <h4 class="mb-0 text-danger">
+                            @Model.CashMovements.Where(c => c.CashMovementType == CashMovementTypeEnum.Withdrawal).Sum(c => c.Amount).ToString("C2")
+                        </h4>
                     </div>
-                    <h4 class="mb-0 text-danger">
-                        @Model.CashMovements.Where(c => c.CashMovementType != CashMovementTypeEnum.CashInflows).Sum(c => c.Amount).ToString("C2")
-                    </h4>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="text-muted small mb-2">
+                            <i class="bi bi-arrow-up-circle me-1"></i> Despesas
+                        </div>
+                        <h4 class="mb-0 text-danger">
+                            @Model.CashMovements.Where(c => c.CashMovementType == CashMovementTypeEnum.Expense).Sum(c => c.Amount).ToString("C2")
+                        </h4>
+                    </div>
                 </div>
             </div>
         </div>
@@ -283,91 +359,10 @@
         </div>
     </div>
 
-    <!-- Fechamento -->
-    @if (Model.CashClosing != null)
-    {
-        <div class="card border-0 shadow-sm mb-4">
-
-            <div class="card-header bg-white py-3">
-                <h6 class="mb-0">
-                    <i class="bi bi-calculator me-2"></i> Fechamento do caixa
-                </h6>
-            </div>
-
-            <div class="card-body">
-
-                <div class="row g-3 mb-4">
-
-                    <div class="col-12 col-sm-6 col-lg-3">
-                        <div class="p-3 bg-light rounded">
-                            <div class="text-muted small">Dinheiro</div>
-                            <h5 class="mb-0">@Model.CashClosing.CashAmount.ToString("C2")</h5>
-                        </div>
-                    </div>
-
-                    <div class="col-12 col-sm-6 col-lg-3">
-                        <div class="p-3 bg-light rounded">
-                            <div class="text-muted small">Débito</div>
-                            <h5 class="mb-0">@Model.CashClosing.TotalDebit.ToString("C2")</h5>
-                        </div>
-                    </div>
-
-                    <div class="col-12 col-sm-6 col-lg-3">
-                        <div class="p-3 bg-light rounded">
-                            <div class="text-muted small">Crédito</div>
-                            <h5 class="mb-0">@Model.CashClosing.TotalCredit.ToString("C2")</h5>
-                        </div>
-                    </div>
-
-                    <div class="col-12 col-sm-6 col-lg-3">
-                        <div class="p-3 bg-light rounded">
-                            <div class="text-muted small">Pix</div>
-                            <h5 class="mb-0">@Model.CashClosing.TotalPix.ToString("C2")</h5>
-                        </div>
-                    </div>
-
-                </div>
-
-                <div class="row g-3 align-items-stretch">
-
-                    <div class="col-12 col-md-6">
-                        <div class="border rounded p-3 h-100">
-                            <div class="text-muted small">Total informado no fechamento</div>
-                            <h4 class="mb-0">
-                                @Model.CashClosing.ClosingTotalSales.ToString("C2")
-                            </h4>
-                        </div>
-                    </div>
-
-                    <div class="col-12 col-md-6">
-                        <div class="border rounded p-3 h-100">
-                            <div class="text-muted small">Diferença em relação à abertura</div>
-                            <h4 class="mb-0 @(closingBalance >= 0 ? "text-success" : "text-danger")">
-                                @closingBalance?.ToString("C2")
-                            </h4>
-                        </div>
-                    </div>
-
-                </div>
-
-                @if (!string.IsNullOrWhiteSpace(Model.CashClosing.Notes))
-                {
-                    <div class="mt-3">
-                        <div class="text-muted small mb-1">Observações</div>
-                        <div class="border rounded p-3">
-                            @Model.CashClosing.Notes
-                        </div>
-                    </div>
-                }
-
-            </div>
-        </div>
-    }
-
     <!-- Fechamentos das maquininhas -->
-    <div class="border-top pt-4 mb-4">
+    <div class="card border-0 shadow-sm mb-4">
 
-        <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center mb-3">
             <h6 class="mb-0">
                 <i class="bi bi-credit-card me-2"></i> Fechamento das maquininhas
             </h6>

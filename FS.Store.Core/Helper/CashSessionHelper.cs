@@ -32,6 +32,7 @@ namespace FS.Store.Core.Helper
             closing.TotalExpenses = movements?.Where(m => m.CashMovementType == CashMovementTypeEnum.Expense).Sum(m => m.Amount) ?? 0;
             closing.TotalWithdrawal = movements?.Where(m => m.CashMovementType == CashMovementTypeEnum.Withdrawal).Sum(m => m.Amount) ?? 0;
             closing.TotalCashInflows = movements?.Where(m => m.CashMovementType == CashMovementTypeEnum.CashInflows).Sum(m => m.Amount) ?? 0;
+            closing.SetTotalSalesByCash(session.OpeningAmount);
             closing.Notes = sessionVM.Notes;
             await cashClosingService.AddOrUpdateAsync(closing);
 
