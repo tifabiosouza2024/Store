@@ -64,6 +64,7 @@
 
         <div class="card-body p-4">
             <form method="post" id="frm" class="@(Model.CashSessionAlreadyExists ? "d-none" : "")">
+                @Html.AntiForgeryToken()
                 <div class="mb-4">
                     <label asp-for="OpenedAt" class="form-label fw-semibold">
                         Data e hora de abertura

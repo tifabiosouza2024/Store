@@ -146,8 +146,7 @@
                     Data inicial
                 </label>
 
-                <input type="date" id="StartDate" class="form-control"
-                       value="@Model.StartDate?.ToString("yyyy-MM-dd")" />
+                <input type="date" asp-for="StartDate" class="form-control" max="@DateTime.Now.ToString("yyyy-MM-dd")" />
             </div>
 
             <div class="col-6 col-md-3">
@@ -155,8 +154,7 @@
                     Data final
                 </label>
 
-                <input type="date" id="EndDate" class="form-control"
-                       value="@Model.EndDate?.ToString("yyyy-MM-dd")" />
+                <input type="date" asp-for="EndDate" class="form-control" max="@DateTime.Now.ToString("yyyy-MM-dd")" />
             </div>
 
             <div class="col-12 col-md-2">

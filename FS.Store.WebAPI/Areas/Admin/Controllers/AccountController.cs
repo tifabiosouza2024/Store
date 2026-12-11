@@ -32,6 +32,7 @@ namespace FS.Store.WebAPI.Areas.Admin.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> ChangePersonalData(PersonalDataViewModel vm)
         {
             if (!ModelState.IsValid)
@@ -81,7 +82,9 @@ namespace FS.Store.WebAPI.Areas.Admin.Controllers
         {
             return View(new ChangePasswordViewModel());
         }
+
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> ChangePassword(ChangePasswordViewModel vm)
         {
             var user = await userService.FindByIdAsync(User.GetUserId());
@@ -103,5 +106,6 @@ namespace FS.Store.WebAPI.Areas.Admin.Controllers
 
             return View(vm);
         }
+
     }
 }

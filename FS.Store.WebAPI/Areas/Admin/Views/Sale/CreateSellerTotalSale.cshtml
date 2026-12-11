@@ -1,0 +1,138 @@
+﻿@model SellerTotalSalesViewModel
+
+@{
+    ViewData["Title"] = "Registro de Vendas";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-3">
+            <i class="bi bi-graph-up-arrow fs-3"></i>
+        </div>
+
+        <div>
+            <h2 class="mb-1">Registro de Vendas</h2>
+            <p class="text-muted mb-0">
+                Informe o valor total das vendas realizadas no dia.
+            </p>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-body border-0 pt-4 px-4">
+            <h5 class="mb-1">
+                <i class="bi bi-receipt me-2 text-primary"></i>
+                Dados das vendas
+            </h5>
+
+            <p class="text-muted small mb-0">
+                Registre o total vendido na data selecionada.
+            </p>
+        </div>
+
+        <div class="card-body p-4">
+
+            <form method="post" id="frm">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-4">
+                    <label asp-for="Date" class="form-label fw-semibold">
+                        Data das vendas
+                    </label>
+
+                    <div class="input-group input-group-lg w-100">
+                        <input asp-for="Date" asp-format="{0:yyyy-MM-dd}" type="date" class="form-control" max="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                    </div>
+
+                    <span asp-validation-for="Date" class="text-danger small"></span>
+
+                    <div class="form-text">
+                        Por padrão, a data atual já estará selecionada.
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Amount" class="form-label fw-semibold">
+                        Valor total das vendas
+                    </label>
+
+                    <div class="input-group input-group-lg w-100">
+                        <span class="input-group-text">R$</span>
+                        <input type="text" asp-for="Amount" class="form-control price" autocomplete="off" inputmode="decimal" placeholder="0,00" />
+                    </div>
+
+                    <span asp-validation-for="Amount" class="text-danger small"></span>
+
+                    <div class="form-text">
+                        Informe o valor total vendido durante o dia.
+                    </div>
+                </div>
+
+                <div class="mb-4 d-none" id="notesContainer">
+                    <label asp-for="Notes" class="form-label fw-semibold">
+                        Motivo da alteração da data
+                    </label>
+
+                    <textarea asp-for="Notes" class="form-control" rows="3" maxlength="255" placeholder="Explique por que está registrando vendas de outra data."></textarea>
+
+                    <span asp-validation-for="Notes" class="text-danger small"></span>
+
+                    <div class="form-text">
+                        Como a data informada é diferente da atual, explique o motivo do registro retroativo.
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                @{
+                    var fab = new FloatingButtonDto
+                    {
+                        MainIcon = "bi bi-save",
+                        IsSubmit = true
+                    };
+                }
+
+                <partial name="_FloatingButtons" model="fab" />
+            </form>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            const today = '@DateTime.Today.ToString("yyyy-MM-dd")';
+            const dateInput = document.getElementById('Date');
+            const notesContainer = document.getElementById('notesContainer');
+            const notesInput = document.getElementById('Notes');
+
+            function ValidateDate() {
+                const dateChanged = dateInput.value !== today;
+
+                notesContainer.classList.toggle('d-none', !dateChanged);
+                notesInput.required = dateChanged;
+
+                if (!dateChanged) {
+                    notesInput.value = '';
+                }
+            }
+
+            dateInput.addEventListener('change', ValidateDate);
+
+            ValidateDate();
+
+            $('#frm').on('submit', function (e) {
+                if (dateInput.value !== today && !notesInput.value.trim()) {
+                    e.preventDefault();
+                    notesInput.focus();
+                    notesInput.reportValidity();
+                }
+            });
+
+            $('#Amount').focus().select();
+        });
+    </script>
+}

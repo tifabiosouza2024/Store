@@ -79,6 +79,7 @@ namespace FS.Store.WebAPI.Configs
             services.AddTransient<IPaymentProviderService, PaymentProviderService>();
             services.AddTransient<IPaymentTerminalService, PaymentTerminalService>();
             services.AddTransient<IRoleService, RoleService>();
+            services.AddTransient<ISellerTotalSalesService, SellerTotalSalesService>();
             services.AddTransient<IUserService, UserService>();
         }
         private static void Repositories(IServiceCollection services)
@@ -91,6 +92,7 @@ namespace FS.Store.WebAPI.Configs
             services.AddTransient<IPaymentProviderRepository, PaymentProviderRepository>();
             services.AddTransient<IPaymentTerminalRepository, PaymentTerminalRepository>();
             services.AddTransient<IRoleRepository, RoleRepository>();
+            services.AddTransient<ISellerTotalSalesRepository, SellerTotalSalesRepository>();
             services.AddTransient<IUserRepository, UserRepository>();
         }
 

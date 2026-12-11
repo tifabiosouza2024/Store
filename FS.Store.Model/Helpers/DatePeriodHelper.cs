@@ -1,10 +1,11 @@
 ﻿using FS.Store.Model.Enums;
+using System.Diagnostics.CodeAnalysis;
 
 namespace FS.Store.Model.Helpers
 {
     public static class DatePeriodHelper
     {
-        public static void Adjust(ref DateTime? startDate, ref DateTime? endDate, ref DatePeriodEnum? period)
+        public static void Adjust([NotNull] ref DateTime? startDate, [NotNull] ref DateTime? endDate, [NotNull] ref DatePeriodEnum? period)
         {
             var today = DateTime.Today;
 
@@ -28,6 +29,11 @@ namespace FS.Store.Model.Helpers
                 DatePeriodEnum.PreviousMonth => (
                     FirstDayOfMonth(today.AddMonths(-1)),
                     LastDayOfMonth(today.AddMonths(-1))
+                ),
+
+                DatePeriodEnum.Last30Days => (
+                    today.AddDays(-30),
+                    today
                 ),
 
                 DatePeriodEnum.Today => (
@@ -56,8 +62,9 @@ namespace FS.Store.Model.Helpers
                 ),
 
                 DatePeriodEnum.AllTime => (
-                    null,
-                    null
+                // Data fixa, pois antes deste período o sistema ainda não havia lançado.
+                    new DateTime(2026, 01, 01),
+                    today
                 ),
 
                 _ => throw new ArgumentOutOfRangeException(nameof(period), period, "Invalid date period.")

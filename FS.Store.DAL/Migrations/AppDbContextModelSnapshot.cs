@@ -842,6 +842,72 @@ namespace FS.Store.DAL.Migrations
                         });
                 });
 
+            modelBuilder.Entity("FS.Store.Model.Entity.SellerTotalSales", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("amount")
+                        .HasComment("Valor total das vendas");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime(0)")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                        .HasComment("Data de criação do registro");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("date")
+                        .HasColumnName("date")
+                        .HasComment("Data das vendas");
+
+                    b.Property<bool>("Deleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint(1)")
+                        .HasDefaultValue(false)
+                        .HasColumnName("deleted")
+                        .HasComment("registro deletado virtualmente");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("notes")
+                        .HasComment("Observações");
+
+                    b.Property<Guid>("OperationId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("operation_id")
+                        .HasComment("ID da Operação");
+
+                    b.Property<Guid>("SellerId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("seller_id")
+                        .HasComment("Vendedor");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("datetime(0)")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP")
+                        .HasComment("Data de atualização do registro");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OperationId");
+
+                    b.HasIndex("SellerId");
+
+                    b.ToTable("seller_total_sales", t =>
+                        {
+                            t.HasComment("Registra o valor total vendido pelos vendedores");
+                        });
+                });
+
             modelBuilder.Entity("FS.Store.Model.Entity.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1123,6 +1189,25 @@ namespace FS.Store.DAL.Migrations
                     b.Navigation("Operation");
 
                     b.Navigation("PaymentProvider");
+                });
+
+            modelBuilder.Entity("FS.Store.Model.Entity.SellerTotalSales", b =>
+                {
+                    b.HasOne("FS.Store.Model.Entity.Operation", "Operation")
+                        .WithMany()
+                        .HasForeignKey("OperationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FS.Store.Model.Entity.User", "Seller")
+                        .WithMany()
+                        .HasForeignKey("SellerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Operation");
+
+                    b.Navigation("Seller");
                 });
 
             modelBuilder.Entity("FS.Store.Model.Entity.User", b =>

@@ -15,7 +15,7 @@ namespace FS.Store.Core.Helper
     {
         public async Task CloseSessionAsync(CashClosingDto sessionVM, bool save = false)
         {
-            var userId = currentUserHelper.UserId.GetValueOrDefault();
+            var userId = currentUserHelper.UserId;
             var session = await cashRegisterSessionService.GetToClose(sessionVM.CashRegisterSessionId);
             ServiceException.ThrowIfNull(session, "Sessão de caixa não localizada para fechamento");
             var closing = session.CashClosing ?? new();
@@ -78,7 +78,7 @@ namespace FS.Store.Core.Helper
 
         public async Task RegisterCashInflows(long cashSessionId, CashMovementDto dto, CashMovementTypeEnum type)
         {
-            var userId = currentUserHelper.UserId.GetValueOrDefault();
+            var userId = currentUserHelper.UserId;
             var now = DateTime.Now;
             var session = await cashRegisterSessionService.GetToClose(cashSessionId);
 

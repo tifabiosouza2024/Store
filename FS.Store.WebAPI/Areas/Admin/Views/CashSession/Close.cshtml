@@ -6,6 +6,7 @@
 
 <div class="container-fluid">
     <form method="post" id="closingForm">
+        @Html.AntiForgeryToken()
         <input type="hidden" asp-for="CashRegisterSessionId" />
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
@@ -43,12 +44,12 @@
                     </div>
                     <div class="col-md-3">
                         <label asp-for="OpenedAt" class="form-label fw-semibold">Data e hora de abertura</label>
-                        <input asp-for="OpenedAt" type="datetime-local" class="form-control" />
+                        <input asp-for="OpenedAt" type="datetime-local" class="form-control" max="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
                         <span asp-validation-for="OpenedAt" class="text-danger"></span>
                     </div>
                     <div class="col-md-3">
                         <label asp-for="ClosedAt" class="form-label fw-semibold">Data e hora de fechamento</label>
-                        <input asp-for="ClosedAt" type="datetime-local" class="form-control" />
+                        <input asp-for="ClosedAt" type="datetime-local" class="form-control" max="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
                         <span asp-validation-for="ClosedAt" class="text-danger"></span>
                     </div>
                 </div>

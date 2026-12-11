@@ -14,5 +14,11 @@ namespace FS.Store.Core.Service
             var our = await repository.GetAllAsync(o => o.UserId == currentUserHelper.UserId && o.IsActive && (status == null || status == o.Status));
             return our;
         }
+
+        public async Task<IEnumerable<OperationUserRole>?> GetAllUsersAsync()
+        {
+            var our = await repository.GetAllAsync(o => o.OperationId == currentUserHelper.CurrentOperationId && o.IsActive);
+            return our;
+        }
     }
 }

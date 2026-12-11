@@ -35,6 +35,7 @@ namespace FS.Store.WebAPI.Areas.Admin.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(OperationCreateViewModel vm)
         {
             if (!ModelState.IsValid)

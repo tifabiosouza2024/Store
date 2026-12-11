@@ -57,6 +57,7 @@ namespace FS.Store.WebAPI.Areas.Admin.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Open(CashSessionOpenViewModel session)
         {
             if (!ModelState.IsValid)
@@ -84,6 +85,9 @@ namespace FS.Store.WebAPI.Areas.Admin.Controllers
         }
         public async Task<IActionResult> Edit(long id)
         {
+            if (!User.IsManagerOrGreater())
+                return this.RedirectAdminToBadRequest("Você não tem permissão para editar uma sessão de caixa. Por favor, contate seus superiores.");
+
             var session = await cashRegisterSessionService.GetByIdAsync(id);
             if (session == null)
                 return this.RedirectAdminToBadRequest("Sessão inexistente para esta operação");
@@ -114,6 +118,7 @@ namespace FS.Store.WebAPI.Areas.Admin.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(long id, CashRegisterSessionEditViewModel sessionVM)
         {
             if (!ModelState.IsValid)
@@ -157,6 +162,7 @@ namespace FS.Store.WebAPI.Areas.Admin.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Close(CashClosingViewModel sessionVM)
         {
             if (!ModelState.IsValid)
@@ -176,6 +182,7 @@ namespace FS.Store.WebAPI.Areas.Admin.Controllers
             return RedirectToAction("Index");
         }
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Save(CashClosingViewModel sessionVM)
         {
             if (!ModelState.IsValid)

@@ -231,10 +231,9 @@
 
                 @if (hasOperation)
                 {
-                    <!-- Caixa -->
                     <a asp-area="Admin" asp-controller="CashSession" asp-action="Index" class="shortcut-card">
                         <span class="shortcut-icon shortcut-purple">
-                            <i class="bi bi-wallet2"></i>
+                            <svg-icon name="cash_register" class="text-primary" />
                         </span>
                         <span class="shortcut-category">CAIXA</span>
                         <strong>Caixas abertos</strong>
@@ -244,7 +243,7 @@
 
                     <a asp-area="Admin" asp-controller="CashSession" asp-action="Open" class="shortcut-card">
                         <span class="shortcut-icon shortcut-green">
-                            <i class="bi bi-plus-circle"></i>
+                            <svg-icon name="open_cash_register" class="text-primary" />
                         </span>
                         <span class="shortcut-category">CAIXA</span>
                         <strong>Abertura de caixa</strong>
@@ -254,49 +253,9 @@
 
                     @if (hasCashSession)
                     {
-                        <a asp-area="Admin" asp-controller="CashMovement" asp-action="Index" asp-route-cashSessionId="@Model.CashSessionId" class="shortcut-card">
-                            <span class="shortcut-icon shortcut-blue">
-                                <i class="bi bi-arrow-left-right"></i>
-                            </span>
-                            <span class="shortcut-category">MOVIMENTAÇÕES</span>
-                            <strong>Todas as movimentações</strong>
-                            <span>Consulte todas as entradas e saídas do caixa.</span>
-                            <i class="bi bi-arrow-up-right shortcut-arrow"></i>
-                        </a>
-
-                        <a asp-area="Admin" asp-controller="CashMovement" asp-action="Supply" asp-route-cashSessionId="@Model.CashSessionId" class="shortcut-card">
-                            <span class="shortcut-icon shortcut-green">
-                                <i class="bi bi-cash-coin"></i>
-                            </span>
-                            <span class="shortcut-category">MOVIMENTAÇÕES</span>
-                            <strong>Suprimento</strong>
-                            <span>Registre a entrada de dinheiro no caixa.</span>
-                            <i class="bi bi-arrow-up-right shortcut-arrow"></i>
-                        </a>
-
-                        <a asp-area="Admin" asp-controller="CashMovement" asp-action="Withdrawal" asp-route-cashSessionId="@Model.CashSessionId" class="shortcut-card">
-                            <span class="shortcut-icon shortcut-orange">
-                                <i class="bi bi-box-arrow-up-right"></i>
-                            </span>
-                            <span class="shortcut-category">MOVIMENTAÇÕES</span>
-                            <strong>Sangria</strong>
-                            <span>Registre a retirada de dinheiro do caixa.</span>
-                            <i class="bi bi-arrow-up-right shortcut-arrow"></i>
-                        </a>
-
-                        <a asp-area="Admin" asp-controller="CashMovement" asp-action="Expense" asp-route-cashSessionId="@Model.CashSessionId" class="shortcut-card">
-                            <span class="shortcut-icon shortcut-red">
-                                <i class="bi bi-receipt"></i>
-                            </span>
-                            <span class="shortcut-category">MOVIMENTAÇÕES</span>
-                            <strong>Despesas</strong>
-                            <span>Registre as despesas do caixa.</span>
-                            <i class="bi bi-arrow-up-right shortcut-arrow"></i>
-                        </a>
-
                         <a asp-area="Admin" asp-controller="CashSession" asp-action="Close" asp-route-Id="@Model.CashSessionId" class="shortcut-card">
                             <span class="shortcut-icon shortcut-orange">
-                                <i class="bi bi-lock"></i>
+                                <svg-icon name="close_cash_register" class="text-primary" />
                             </span>
                             <span class="shortcut-category">CAIXA</span>
                             <strong>Fechamento de Caixa</strong>
@@ -316,7 +275,68 @@
                                 <i class="bi bi-arrow-up-right shortcut-arrow"></i>
                             </a>
                         }
+
+                        <a asp-area="Admin" asp-controller="CashMovement" asp-action="Index" asp-route-cashSessionId="@Model.CashSessionId" class="shortcut-card">
+                            <span class="shortcut-icon shortcut-blue">
+                                <i class="bi bi-arrow-left-right"></i>
+                            </span>
+                            <span class="shortcut-category">MOVIMENTAÇÕES</span>
+                            <strong>Todas as movimentações</strong>
+                            <span>Consulte todas as entradas e saídas do caixa.</span>
+                            <i class="bi bi-arrow-up-right shortcut-arrow"></i>
+                        </a>
+
+                        <a asp-area="Admin" asp-controller="CashMovement" asp-action="Supply" asp-route-cashSessionId="@Model.CashSessionId" class="shortcut-card">
+                            <span class="shortcut-icon shortcut-green">
+                                <svg-icon name="receive_money" />
+                            </span>
+                            <span class="shortcut-category">MOVIMENTAÇÕES</span>
+                            <strong>Suprimento</strong>
+                            <span>Registre a entrada de dinheiro no caixa.</span>
+                            <i class="bi bi-arrow-up-right shortcut-arrow"></i>
+                        </a>
+
+                        <a asp-area="Admin" asp-controller="CashMovement" asp-action="Withdrawal" asp-route-cashSessionId="@Model.CashSessionId" class="shortcut-card">
+                            <span class="shortcut-icon shortcut-orange">
+                                <svg-icon name="cash-coin" />
+                            </span>
+                            <span class="shortcut-category">MOVIMENTAÇÕES</span>
+                            <strong>Sangria</strong>
+                            <span>Registre a retirada de dinheiro do caixa.</span>
+                            <i class="bi bi-arrow-up-right shortcut-arrow"></i>
+                        </a>
+
+                        <a asp-area="Admin" asp-controller="CashMovement" asp-action="Expense" asp-route-cashSessionId="@Model.CashSessionId" class="shortcut-card">
+                            <span class="shortcut-icon shortcut-red">
+                                <svg-icon name="send_money" />
+                            </span>
+                            <span class="shortcut-category">MOVIMENTAÇÕES</span>
+                            <strong>Despesas</strong>
+                            <span>Registre as despesas do caixa.</span>
+                            <i class="bi bi-arrow-up-right shortcut-arrow"></i>
+                        </a>
+
                     }
+
+                    <a asp-area="Admin" asp-controller="Sale" asp-action="CreateSellerTotalSale" class="shortcut-card">
+                        <span class="shortcut-icon shortcut-blue">
+                            <svg-icon name="sale" />
+                        </span>
+                        <span class="shortcut-category">VENDAS</span>
+                        <strong>Registrar Vendas</strong>
+                        <span>Registre o total de suas vendas do dia.</span>
+                        <i class="bi bi-arrow-up-right shortcut-arrow"></i>
+                    </a>
+
+                    <a asp-area="Admin" asp-controller="Sale" asp-action="Index" class="shortcut-card">
+                        <span class="shortcut-icon shortcut-blue">
+                            <svg-icon name="sale" />
+                        </span>
+                        <span class="shortcut-category">VENDAS</span>
+                        <strong>Últimas Vendas</strong>
+                        <span>Visualize suas vendas dos últimos 30 dias.</span>
+                        <i class="bi bi-arrow-up-right shortcut-arrow"></i>
+                    </a>
 
                     <!-- Administração -->
                     @if (User.IsManagerOrGreater())

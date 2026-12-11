@@ -14,7 +14,7 @@ namespace FS.Store.Core.Service
             if (currentUserHelper.CurrentOperationId == Guid.Empty)
                 throw new ServiceException("É necessário selecionar uma operação para continuar.");
 
-            terminal.OperationId = currentUserHelper.CurrentOperationId.GetValueOrDefault();
+            terminal.OperationId = currentUserHelper.CurrentOperationId;
 
             await base.AddOrUpdateAsync(terminal);
 

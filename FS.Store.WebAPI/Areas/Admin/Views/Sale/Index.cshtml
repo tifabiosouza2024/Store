@@ -1,0 +1,347 @@
+﻿@model SellerSalesHistoryViewModel
+
+@{
+    ViewData["Title"] = "Histórico de vendas";
+
+    var pagination = Model.Pagination;
+    var data = pagination?.Data?.ToList() ?? [];
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin/table.css" asp-append-version="true" />
+
+    <style>
+        .seller-sales-card {
+            background-color: #F1F4FA;
+            border: 1px solid #e2e7f0;
+            border-radius: 10px;
+            padding: 16px;
+            transition: background-color .2s ease;
+        }
+
+            .seller-sales-card:hover {
+                background-color: #eaf0fa;
+            }
+
+        .seller-sales-info {
+            background-color: #fff;
+            border: 1px solid #e9edf4;
+            border-radius: 8px;
+            padding: 10px 12px;
+            height: 100%;
+        }
+
+            .seller-sales-info .info-label {
+                display: block;
+                color: #6c757d;
+                font-size: .75rem;
+                margin-bottom: 4px;
+            }
+
+            .seller-sales-info .info-value {
+                font-weight: 600;
+                font-size: .9rem;
+                overflow-wrap: anywhere;
+            }
+
+        .seller-sales-total {
+            background: linear-gradient(135deg, #e8f7ee, #f5fbf7);
+            border: 1px solid #ccebd8;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+            .seller-sales-total .total-value {
+                color: #198754;
+                font-size: 1.75rem;
+                font-weight: 700;
+            }
+
+            .seller-sales-total .total-icon {
+                width: 52px;
+                height: 52px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 12px;
+                background-color: rgba(25, 135, 84, .12);
+                color: #198754;
+                font-size: 1.6rem;
+            }
+
+        .seller-sales-filters {
+            background-color: #fff;
+            border: 1px solid #e9edf4;
+            border-radius: 10px;
+            padding: 18px;
+        }
+    </style>
+}
+
+<div class="container-fluid">
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+        <div>
+            <h4 class="mb-1">Histórico de vendas</h4>
+            <p class="text-muted mb-0">
+                Consulte os valores de vendas registrados por você.
+            </p>
+        </div>
+
+        <a asp-action="CreateSellerTotalSale" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>
+            Registrar vendas
+        </a>
+    </div>
+
+    @* TOTAL *@
+    <div class="seller-sales-total mb-4">
+        <div class="d-flex justify-content-between align-items-center gap-3">
+            <div>
+                <span class="text-muted small fw-semibold">
+                    TOTAL VENDIDO NO PERÍODO
+                </span>
+                <div class="total-value">
+                    @Model.TotalAmount.ToString("C2")
+                </div>
+                <small class="text-muted">
+                    @if (Model.StartDate.HasValue && Model.EndDate.HasValue)
+                    {
+                        <span>
+                            Total considerando os registros entre
+                            @Model.StartDate.Value.ToString("d") e
+                            @Model.EndDate.Value.ToString("d").
+                        </span>
+                    }
+                    else
+                    {
+                        <span>Total considerando os registros filtrados.</span>
+                    }
+                </small>
+            </div>
+
+            <div class="total-icon">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+        </div>
+    </div>
+
+    @* FILTROS *@
+    @if (User.IsManagerOrGreater())
+    {
+        <div class="seller-sales-filters mb-4">
+            <div class="row g-3 align-items-end">
+
+        <div class="col-12 col-md-3">
+            <label for="UserId" class="form-label fw-semibold">
+                Vendedor
+            </label>
+
+            <select id="UserId" class="form-select">
+                <option value="">Todos os vendedores</option>
+                @foreach (var user in Model.Users)
+                {
+                    <option value="@user.Value" selected="@(Model.UserId?.ToString() == user.Value)">
+                        @user.Text
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-12 col-md-3">
+            <label asp-for="Period" class="form-label fw-semibold">
+                Período
+            </label>
+
+            <select asp-for="Period" class="form-select">
+                <option selected="@(Model.Period == null || Model.Period == 0)" value="">Personalizado</option>
+                @foreach (var period in Html.GetEnumSelectList<DatePeriodEnum>())
+                {
+                    <option value="@period.Value" selected="@((int)Model.Period == int.Parse(period.Value))">
+                        @period.Text
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-6 col-md-2">
+            <label asp-for="StartDate" class="form-label fw-semibold">
+                Data inicial
+            </label>
+
+                    <input type="date" asp-for="StartDate" class="form-control" max="@DateTime.Now.ToString("yyyy-MM-dd")" />
+        </div>
+
+        <div class="col-6 col-md-2">
+            <label asp-for="EndDate" class="form-label fw-semibold">
+                Data final
+            </label>
+
+                    <input type="date" asp-for="EndDate" class="form-control" max="@DateTime.Now.ToString("yyyy-MM-dd")" />
+        </div>
+
+        <div class="col-12 col-md-2">
+            <button type="button" id="applyTableChanges" class="btn btn-primary w-100">
+                <i class="bi bi-funnel me-1"></i>
+                Aplicar
+            </button>
+        </div>
+
+    </div>
+        </div>
+    }
+    @* LISTAGEM *@
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white border-bottom py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 fw-semibold">
+                    <i class="bi bi-receipt me-2"></i>
+                    Registros de vendas
+                </h6>
+
+                <span class="text-muted small">
+                    @pagination?.TotalItems registros
+                </span>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+
+            @if (data.Any())
+            {
+                @* DESKTOP: TABELA *@
+                <div class="table-responsive d-none d-lg-block">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th table-header-ordered field="@nameof(SellerTotalSales.Date)" header-text="Data das vendas"></th>
+                                <th table-header-ordered field="@nameof(SellerTotalSales.Amount)" header-text="Valor vendido" is-number class="text-end"></th>
+                                <th table-header-ordered field="@nameof(SellerTotalSales.Notes)" header-text="Observações"></th>
+                                <th table-header-ordered field="@nameof(SellerTotalSales.Seller).@nameof(FS.Store.Model.Entity.User.Name)" header-text="Vendedor"></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var item in data)
+                            {
+                                <tr>
+                                    <td class="ps-3">
+                                        <div class="fw-semibold">
+                                            @item.Date.ToString("dd/MM/yyyy")
+                                        </div>
+                                    </td>
+
+                                    <td class="text-end fw-semibold">
+                                        @item.Amount.ToString("C2")
+                                    </td>
+
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(item.Notes))
+                                        {
+                                            <span title="@item.Notes">
+                                                @item.Notes
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+                                    <td>@item.Seller.Name - @item.SellerId</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                @* MOBILE: CARDS *@
+                <div class="d-lg-none p-3">
+                    <div class="d-flex flex-column gap-3">
+
+                        @foreach (var item in data)
+                        {
+                            <div class="seller-sales-card">
+
+                                @* CABEÇALHO *@
+                                <div class="d-flex justify-content-between align-items-center gap-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="bg-white rounded-3 p-2 text-primary">
+                                            <i class="bi bi-receipt fs-5"></i>
+                                        </div>
+
+                                        <div>
+                                            <div class="fw-bold">
+                                                Vendas do dia
+                                            </div>
+                                            <small class="text-muted">
+                                                @item.Date.ToString("dd/MM/yyyy")
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="border-top mt-3 pt-3"></div>
+
+                                @* VALOR *@
+                                <div class="row g-2">
+                                    <div class="col-12">
+                                        <div class="seller-sales-info">
+                                            <span class="info-label">Total vendido</span>
+                                            <div class="info-value text-success fs-5">
+                                                @item.Amount.ToString("C2")
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    @if (!string.IsNullOrWhiteSpace(item.Notes))
+                                    {
+                                        <div class="col-12">
+                                            <div class="seller-sales-info">
+                                                <span class="info-label">Observações</span>
+                                                <div class="info-value">
+                                                    @item.Notes
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+
+                            </div>
+                        }
+
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox fs-2 text-muted"></i>
+                    <p class="fw-semibold mt-2 mb-1">Nenhum registro encontrado</p>
+                    <span class="text-muted small">
+                        Não existem vendas registradas no período selecionado.
+                    </span>
+                </div>
+            }
+
+        </div>
+
+        @if (pagination != null)
+        {
+            <div class="card-footer bg-white border-0 py-3">
+                <partial name="_Pagination" model="@(new PaginationViewModel
+                         {
+                             TotalItems = pagination.TotalItems,
+                             QttPerPage = pagination.QttPerPage,
+                             CurrentPage = pagination.CurrentPage
+                         })" />
+            </div>
+        }
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="~/js/admin/table.js" asp-append-version="true"></script>
+}

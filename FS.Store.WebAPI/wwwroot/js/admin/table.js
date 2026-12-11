@@ -65,6 +65,7 @@ document.getElementById('applyTableChanges')?.addEventListener('click', function
     const period = document.getElementById('Period')?.value;
     const startDate = document.getElementById('StartDate')?.value;
     const endDate = document.getElementById('EndDate')?.value;
+    const userId = document.getElementById('UserId')?.value;
 
     if (period)
         params.set('Period', period);
@@ -80,6 +81,11 @@ document.getElementById('applyTableChanges')?.addEventListener('click', function
         params.set('EndDate', endDate);
     else
         params.delete('EndDate');
+
+    if (userId)
+        params.set('UserId', userId)
+    else
+        params.delete('UserId');
 
     params.set('page', '1');
 

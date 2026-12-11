@@ -10,22 +10,25 @@ namespace FS.Store.Model.Enums
         [Display(Name = "Mês anterior")]
         PreviousMonth = 2,
 
+        [Display(Name = "Últimos 30 dias")]
+        Last30Days = 3,
+
         [Display(Name = "Hoje")]
-        Today = 3,
+        Today = 4,
 
         [Display(Name = "Esta semana")]
-        CurrentWeek = 4,
+        CurrentWeek = 5,
 
         [Display(Name = "Semana passada")]
-        PreviousWeek = 5,
+        PreviousWeek = 6,
 
         [Display(Name = "Este ano")]
-        CurrentYear = 6,
+        CurrentYear = 7,
 
         [Display(Name = "Ano passado")]
-        PreviousYear = 7,
+        PreviousYear = 8,
 
         [Display(Name = "Todo o período")]
-        AllTime = 8
+        AllTime = 9
     }
 }

@@ -53,6 +53,7 @@ namespace FS.Store.WebAPI.Areas.Admin.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> ChangeOperation(Guid? operationId)
         {
             var user = await userService.FindByIdAsync(User.GetUserId()

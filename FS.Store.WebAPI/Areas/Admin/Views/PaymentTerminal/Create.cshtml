@@ -18,6 +18,7 @@
 
             <form asp-action="Create" method="post">
                 <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                @Html.AntiForgeryToken()
 
                 <div class="row">
                     <div class="col-md-6 col-lg-4 mb-3">

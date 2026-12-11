@@ -36,7 +36,7 @@
             @if (hasOperation)
             {
                 <button class="nav-link sidebar-menu-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#cashSubmenu" aria-expanded="" aria-controls="cashSubmenu">
-                    <i class="bi bi-wallet2"></i>
+                    <svg-icon name="cash_register" />
                     <span class="flex-grow-1 text-start">Caixa</span>
                     <i class="bi bi-chevron-down submenu-chevron"></i>
                 </button>
@@ -44,39 +44,42 @@
                 <div class="collapse" id="cashSubmenu">
                     <nav class="nav flex-column sidebar-subnav">
                         <a asp-area="Admin" asp-controller="CashSession" asp-action="Index" class="nav-link">
-                            <i class="bi bi-circle-plus"></i>
+                            <svg-icon name="cash_register"/>
                             <span>Caixas Abertos</span>
                         </a>
                         <a asp-area="Admin" asp-controller="CashSession" asp-action="Open" class="nav-link">
-                            <i class="bi bi-circle-plus"></i>
+                            <svg-icon name="open_cash_register" />
                             <span>Abertura de caixa</span>
                         </a>
                         @if (Model.CashSessionId != null)
                         {
                             <a asp-area="Admin" asp-controller="CashMovement" asp-action="Index" asp-route-cashSessionId="@Model.CashSessionId" class="nav-link">
-                                <i class="bi bi-arrow-left-right"></i>
+                                <svg-icon name="arrow-left-right" />
                                 <span>Movimentações</span>
                             </a>
                             <a asp-area="Admin" asp-controller="CashMovement" asp-action="Supply" asp-route-cashSessionId="@Model.CashSessionId" class="nav-link">
-                                <i class="bi bi-plus-circle"></i>
+                                <svg-icon name="receive_money" />
                                 <span>Suprimento</span>
                             </a>
                             <a asp-area="Admin" asp-controller="CashMovement" asp-action="Withdrawal" asp-route-cashSessionId="@Model.CashSessionId" class="nav-link">
-                                <i class="bi bi-dash-circle"></i>
+                                <svg-icon name="cash-coin" />
                                 <span>Sangria</span>
                             </a>
                             <a asp-area="Admin" asp-controller="CashMovement" asp-action="Expense" asp-route-cashSessionId="@Model.CashSessionId" class="nav-link">
-                                <i class="bi bi-dash-circle"></i>
+                                <svg-icon name="send_money" />
                                 <span>Despesas</span>
                             </a>
                             <a asp-area="Admin" asp-controller="CashSession" asp-action="Close" asp-route-id="@Model.CashSessionId" class="nav-link">
-                                <i class="bi bi-clipboard-check"></i>
+                                <svg-icon name="close_cash_register" />
                                 <span>Fechamento de caixa</span>
                             </a>
-                            <a asp-area="Admin" asp-controller="CashSession" asp-action="Edit" asp-route-id="@Model.CashSessionId" class="nav-link">
-                                <i class="bi bi-clipboard-check"></i>
-                                <span>Editar Abertura de caixa</span>
-                            </a>
+                            @if (User.IsManagerOrGreater())
+                            {
+                                <a asp-area="Admin" asp-controller="CashSession" asp-action="Edit" asp-route-id="@Model.CashSessionId" class="nav-link">
+                                    <i class="bi bi-clipboard-check"></i>
+                                    <span>Editar Abertura de caixa</span>
+                                </a>
+                            }
                         }
                         @if (User.IsManagerOrGreater())
                         {
@@ -85,6 +88,24 @@
                                 <span>Histórico de caixas</span>
                             </a>
                         }
+                    </nav>
+                </div>
+                <button class="nav-link sidebar-menu-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#salesSubmenu" aria-expanded="" aria-controls="salesSubmenu">
+                    <svg-icon name="sales_list" />
+                    <span class="flex-grow-1 text-start">Vendas</span>
+                    <i class="bi bi-chevron-down submenu-chevron"></i>
+                </button>
+
+                <div class="collapse" id="salesSubmenu">
+                    <nav class="nav flex-column sidebar-subnav">
+                        <a asp-area="Admin" asp-controller="Sale" asp-action="CreateSellerTotalSale" class="nav-link">
+                            <svg-icon name="sale" />
+                            <span>Registrar Vendas</span>
+                        </a>
+                        <a asp-area="Admin" asp-controller="Sale" asp-action="Index" class="nav-link">
+                            <svg-icon name="sales_list" />
+                            <span>Últimas Vendas</span>
+                        </a>
                     </nav>
                 </div>
                 @if (User.IsManagerOrGreater())

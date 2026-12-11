@@ -1,4 +1,5 @@
-﻿using FS.Store.Core.Interfaces;
+﻿using FS.Store.Core.Extension;
+using FS.Store.Core.Interfaces;
 using FS.Store.Model.Extensions;
 using FS.Store.WebAPI.Areas.Admin.ViewModels;
 using FS.Store.WebAPI.Helpers;
@@ -16,6 +17,9 @@ namespace FS.Store.WebAPI.Areas.Admin.Controllers
     {
         public IActionResult Login()
         {
+            if (User.IsAuthenticated())
+                return RedirectToAction("Index", "Home");
+
             return View();
         }
         [HttpPost]
