@@ -4,6 +4,9 @@ namespace FS.Store.Model.Enums
 {
     public enum DatePeriodEnum
     {
+        [Display(Name = "Personalizado")]
+        Custom = 0,
+
         [Display(Name = "Mês atual")]
         CurrentMonth = 1,
 

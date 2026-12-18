@@ -20,7 +20,10 @@ namespace FS.Store.WebAPI.Areas.Admin.Controllers
     {
         public async Task<IActionResult> Index(int page, int qttPerPage, DateTime? startDate, DateTime? endDate, DatePeriodEnum? period, Guid? UserId)
         {
-            period = User.IsManagerOrGreater() ? period : DatePeriodEnum.Last30Days;
+            if (User.IsSeller() && period != null && !Enum.IsDefined(typeof(SellerDatePeriodEnum), (int)period))
+            {
+                return this.RedirectAdminToBadRequest("Você não tem permissão para ver este período. Se necessário, entre em contato com seus superiores");
+            }
             var sorting = this.GetSorting();
             DatePeriodHelper.Adjust(ref startDate, ref endDate, ref period);
 
@@ -33,10 +36,10 @@ namespace FS.Store.WebAPI.Areas.Admin.Controllers
                 Period = period,
                 StartDate = startDate,
                 UserId = UserId,
-                Users = User.IsManagerOrGreater() ? (await operationUserRoleService.GetAllUsersAsync()).Select(u => new SelectListItem
+                Users = User.IsManagerOrGreater() ? (await operationUserRoleService.GetAllUsersAsync())?.Select(u => new SelectListItem
                 {
                     Value = u.UserId.ToString(),
-                    Text = u.User.Name
+                    Text = u.User?.Name ?? "Não Identificado"
                 }) : null
             };
             return View(vm);

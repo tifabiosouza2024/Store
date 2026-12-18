@@ -7,6 +7,16 @@ namespace FS.Store.Model.Helpers
     {
         public static void Adjust([NotNull] ref DateTime? startDate, [NotNull] ref DateTime? endDate, [NotNull] ref DatePeriodEnum? period)
         {
+            if (DatePeriodEnum.Custom == period && startDate != null && endDate != null)
+            {
+                return;
+            }
+            if (period == null && startDate != null && endDate != null)
+            {
+                period = DatePeriodEnum.Custom;
+                return;
+            }
+
             var today = DateTime.Today;
 
             period ??= DatePeriodEnum.CurrentMonth;

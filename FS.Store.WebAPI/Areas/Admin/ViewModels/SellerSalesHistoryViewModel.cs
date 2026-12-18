@@ -20,6 +20,6 @@ namespace FS.Store.WebAPI.Areas.Admin.ViewModels
 
         public Guid? UserId { get; set; }
 
-        public IEnumerable<SelectListItem> Users { get; set; } = [];
+        public IEnumerable<SelectListItem>? Users { get; set; } = [];
     }
 }

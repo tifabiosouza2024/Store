@@ -54,7 +54,7 @@ document.getElementById('Period')?.addEventListener('change', function () {
 ['StartDate', 'EndDate'].forEach(id => {
     document.getElementById(id)?.addEventListener('change', function () {
         if (this.value)
-            document.getElementById('Period').value = '';
+            document.getElementById('Period').value = 0;
     });
 });
 

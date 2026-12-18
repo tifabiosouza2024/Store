@@ -31,7 +31,8 @@ namespace FS.Store.Core.Service
 
             Expression<Func<SellerTotalSales, bool>>? filter = c
                 => (seller == null || c.SellerId == seller)
-                && (currentUserHelper.IsManagerOrGreater && c.Date.Date >= startDate.Date && c.Date.Date <= endDate.Date || c.Date >= DateTime.Today.AddDays(-30))
+                && c.Date.Date >= startDate.Date
+                && c.Date.Date <= endDate.Date
                 && currentUserHelper.CurrentOperationId == c.OperationId;
 
             Pagination<SellerTotalSales> pagination = await base.GetAllPagedAsync(page, qttPerPage, filter: filter, orderBy: q => q.OrderByDescending(c => c.Date).ThenBy(s => s.Seller!.Name), dynamicSorts: dynamicSorts);
@@ -44,12 +45,14 @@ namespace FS.Store.Core.Service
 
             Expression<Func<SellerTotalSales, bool>>? filter = c
                 => (seller == null || c.SellerId == seller)
-                && (currentUserHelper.IsManagerOrGreater && c.Date.Date >= startDate.Date && c.Date.Date <= endDate.Date || c.Date >= DateTime.Today.AddDays(-30))
+                && c.Date.Date >= startDate.Date
+                && c.Date.Date <= endDate.Date
                 && currentUserHelper.CurrentOperationId == c.OperationId;
 
             decimal sum = await base.SumAsync(c => c.Amount, filter: filter);
 
             return sum;
         }
+
     }
 }

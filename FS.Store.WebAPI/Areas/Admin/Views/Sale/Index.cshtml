@@ -127,69 +127,79 @@
     </div>
 
     @* FILTROS *@
-    @if (User.IsManagerOrGreater())
-    {
-        <div class="seller-sales-filters mb-4">
-            <div class="row g-3 align-items-end">
+    <div class="seller-sales-filters mb-4">
+        <div class="row g-3 align-items-end">
 
-        <div class="col-12 col-md-3">
-            <label for="UserId" class="form-label fw-semibold">
-                Vendedor
-            </label>
+        @if (User.IsManagerOrGreater())
+        {
+            <div class="col-12 col-md-3">
+                <label for="UserId" class="form-label fw-semibold">
+                    Vendedor
+                </label>
 
-            <select id="UserId" class="form-select">
-                <option value="">Todos os vendedores</option>
-                @foreach (var user in Model.Users)
-                {
-                    <option value="@user.Value" selected="@(Model.UserId?.ToString() == user.Value)">
-                        @user.Text
-                    </option>
-                }
-            </select>
+                <select id="UserId" class="form-select">
+                    <option value="">Todos os vendedores</option>
+                    @foreach (var user in Model.Users)
+                    {
+                        <option value="@user.Value" selected="@(Model.UserId?.ToString() == user.Value)">
+                            @user.Text
+                        </option>
+                    }
+                </select>
+            </div>
+        }
+            <div class="col-12 col-md-3">
+                <label asp-for="Period" class="form-label fw-semibold">
+                    Período
+                </label>
+
+                <select asp-for="Period" class="form-select">
+                    @if (User.IsManagerOrGreater())
+                    {
+                        foreach (var period in Html.GetEnumSelectList<DatePeriodEnum>())
+                        {
+                        <option value="@period.Value" selected="@((int)Model.Period == int.Parse(period.Value))">
+                            @period.Text
+                        </option>
+                        }
+                    }
+                    else
+                    {
+                        foreach (var period in Html.GetEnumSelectList<SellerDatePeriodEnum>())
+                        {
+                        <option value="@period.Value" selected="@((int)Model.Period == int.Parse(period.Value))">
+                            @period.Text
+                        </option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="col-6 col-md-2">
+                <label asp-for="StartDate" class="form-label fw-semibold">
+                    Data inicial
+                </label>
+
+                <input type="date" asp-for="StartDate" class="form-control" max="@DateTime.Now.ToString("yyyy-MM-dd")" min="@(!User.IsManagerOrGreater() ? DateTime.Now.AddDays(-60).ToString("yyyy-MM-dd") : "2026-01-01")" />
+            </div>
+
+            <div class="col-6 col-md-2">
+                <label asp-for="EndDate" class="form-label fw-semibold">
+                    Data final
+                </label>
+
+                <input type="date" asp-for="EndDate" class="form-control" max="@DateTime.Now.ToString("yyyy-MM-dd")" min="@(!User.IsManagerOrGreater() ? DateTime.Now.AddDays(-60).ToString("yyyy-MM-dd") : "2026-01-01")" />
+            </div>
+
+            <div class="col-12 col-md-2">
+                <button type="button" id="applyTableChanges" class="btn btn-primary w-100">
+                    <i class="bi bi-funnel me-1"></i>
+                    Aplicar
+                </button>
+            </div>
+
         </div>
-
-        <div class="col-12 col-md-3">
-            <label asp-for="Period" class="form-label fw-semibold">
-                Período
-            </label>
-
-            <select asp-for="Period" class="form-select">
-                <option selected="@(Model.Period == null || Model.Period == 0)" value="">Personalizado</option>
-                @foreach (var period in Html.GetEnumSelectList<DatePeriodEnum>())
-                {
-                    <option value="@period.Value" selected="@((int)Model.Period == int.Parse(period.Value))">
-                        @period.Text
-                    </option>
-                }
-            </select>
-        </div>
-
-        <div class="col-6 col-md-2">
-            <label asp-for="StartDate" class="form-label fw-semibold">
-                Data inicial
-            </label>
-
-                    <input type="date" asp-for="StartDate" class="form-control" max="@DateTime.Now.ToString("yyyy-MM-dd")" />
-        </div>
-
-        <div class="col-6 col-md-2">
-            <label asp-for="EndDate" class="form-label fw-semibold">
-                Data final
-            </label>
-
-                    <input type="date" asp-for="EndDate" class="form-control" max="@DateTime.Now.ToString("yyyy-MM-dd")" />
-        </div>
-
-        <div class="col-12 col-md-2">
-            <button type="button" id="applyTableChanges" class="btn btn-primary w-100">
-                <i class="bi bi-funnel me-1"></i>
-                Aplicar
-            </button>
-        </div>
-
     </div>
-        </div>
-    }
     @* LISTAGEM *@
     <div class="card border-0 shadow-sm">
 
@@ -218,7 +228,10 @@
                                 <th table-header-ordered field="@nameof(SellerTotalSales.Date)" header-text="Data das vendas"></th>
                                 <th table-header-ordered field="@nameof(SellerTotalSales.Amount)" header-text="Valor vendido" is-number class="text-end"></th>
                                 <th table-header-ordered field="@nameof(SellerTotalSales.Notes)" header-text="Observações"></th>
-                                <th table-header-ordered field="@nameof(SellerTotalSales.Seller).@nameof(FS.Store.Model.Entity.User.Name)" header-text="Vendedor"></th>
+                                @if (User.IsManagerOrGreater())
+                                {
+                                    <th table-header-ordered field="@nameof(SellerTotalSales.Seller).@nameof(FS.Store.Model.Entity.User.Name)" header-text="Vendedor"></th>
+                                }
                             </tr>
                         </thead>
 
@@ -248,7 +261,10 @@
                                             <span class="text-muted">—</span>
                                         }
                                     </td>
-                                    <td>@item.Seller.Name - @item.SellerId</td>
+                                    @if (User.IsManagerOrGreater())
+                                    {
+                                        <td>@item.Seller.Name</td>
+                                    }
                                 </tr>
                             }
                         </tbody>
