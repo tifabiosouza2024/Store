@@ -49,7 +49,7 @@
                     </div>
                     <div class="col-md-3">
                         <label asp-for="ClosedAt" class="form-label fw-semibold">Data e hora de fechamento</label>
-                        <input asp-for="ClosedAt" type="datetime-local" class="form-control" max="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
+                        <input asp-for="ClosedAt" type="datetime-local" class="form-control" asp-format="{0:yyyy-MM-ddTHH:mm}" max="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
                         <span asp-validation-for="ClosedAt" class="text-danger"></span>
                     </div>
                 </div>
