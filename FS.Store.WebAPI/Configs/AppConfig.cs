@@ -112,8 +112,31 @@ namespace FS.Store.WebAPI.Configs
                 using var scope = serviceProvider.CreateScope();
 
                 var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-                dbContext.Database.Migrate();
+
+                const int maxRetries = 5;
+                const int initialDelayMs = 2000;
+
+                for (int attempt = 1; attempt <= maxRetries; attempt++)
+                {
+                    try
+                    {
+                        dbContext.Database.Migrate();
+                        return;
+                    }
+                    catch (Exception ex) when (attempt < maxRetries && IsConnectionError(ex))
+                    {
+                        int delayMs = initialDelayMs * (int)Math.Pow(2, attempt - 1);
+                        System.Threading.Thread.Sleep(delayMs);
+                    }
+                }
             }
+        }
+
+        private static bool IsConnectionError(Exception ex)
+        {
+            return ex.InnerException is System.Net.Sockets.SocketException
+                || ex.Message.Contains("Connection refused")
+                || ex.Message.Contains("Unable to connect");
         }
 
         public static void ConfigureLocalization(this IServiceCollection services)
