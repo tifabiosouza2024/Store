@@ -1,0 +1,374 @@
+﻿@model SupplierContactListViewModel
+
+@{
+    ViewData["Title"] = "Contatos do fornecedor";
+
+    var data = Model.Contacts?.ToList() ?? [];
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin/table.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin/table-index.css" asp-append-version="true" />
+}
+
+<div class="container py-4">
+
+    @* CABEÇALHO *@
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <h4 class="mb-0">Contatos do fornecedor</h4>
+            </div>
+
+            <p class="text-muted mb-0">
+                Gerencie os representantes de
+                <strong>@Model.SupplierName</strong>.
+            </p>
+        </div>
+
+        <div class="d-flex gap-2">
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>
+                Voltar
+            </a>
+
+            <a asp-action="CreateSupplierContact"
+               asp-route-supplierid="@Model.SupplierId"
+               class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>
+                Novo contato
+            </a>
+
+        </div>
+
+    </div>
+
+    @if (data.Any())
+    {
+        @* PESQUISA *@
+        <div class="filters mb-4">
+
+            <label for="Search" class="form-label fw-semibold">
+                Pesquisar contatos
+            </label>
+
+            <div class="input-group">
+
+                <span class="input-group-text bg-body">
+                    <i class="bi bi-search text-muted"></i>
+                </span>
+
+                <input type="search"
+                       id="Search"
+                       class="form-control"
+                       placeholder="Nome, telefone ou e-mail..."
+                       autocomplete="off" />
+
+                <button type="button"
+                        id="clearSearch"
+                        class="btn btn-outline-secondary"
+                        title="Limpar pesquisa">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+
+            </div>
+
+            <div class="form-text">
+                Digite para filtrar automaticamente os contatos.
+            </div>
+
+        </div>
+
+        @* LISTAGEM *@
+        <div class="card border-0 shadow-sm">
+
+            @* CABEÇALHO DA LISTAGEM *@
+            <div class="card-header bg-white border-bottom py-3">
+
+                <div class="d-flex justify-content-between align-items-center gap-2">
+
+                    <h6 class="mb-0 fw-semibold">
+                        <svg-icon name="person-lines-fill" class="me-2" />
+                        Representantes cadastrados
+                    </h6>
+
+                    <span class="text-muted small" id="ContactCount">
+                        @data.Count @(data.Count == 1 ? "contato" : "contatos")
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="card-body p-0">
+
+                @* DESKTOP: TABELA *@
+                <div class="d-none d-lg-block">
+
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th table-header-ordered
+                                    field="@nameof(SupplierContact.Name)"
+                                    header-text="Nome"></th>
+
+                                <th table-header-ordered
+                                    field="@nameof(SupplierContact.Phone)"
+                                    header-text="Telefone"></th>
+
+                                <th table-header-ordered
+                                    field="@nameof(SupplierContact.Email)"
+                                    header-text="E-mail"></th>
+
+                                <th class="text-end">Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="ContactTableBody">
+
+                            @foreach (var item in data)
+                            {
+                                var searchText = $"{item.Name} {item.Phone} {item.Email}";
+
+                                <tr class="contact-item" data-search="@searchText">
+
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+
+                                            <div class="bg-primary bg-opacity-10 text-primary rounded-2 p-2">
+                                                <i class="bi bi-person"></i>
+                                            </div>
+
+                                            <span class="fw-semibold">
+                                                @item.Name
+                                            </span>
+
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        @(item.Phone ?? "—")
+                                    </td>
+
+                                    <td>
+                                        @(item.Email ?? "—")
+                                    </td>
+
+                                    <td class="text-end">
+
+                                        <div class="dropdown">
+
+                                            <button class="btn btn-outline-secondary btn-sm"
+                                                    type="button"
+                                                    data-bs-toggle="dropdown"
+                                                    aria-expanded="false"
+                                                    title="Ações">
+                                                <i class="bi bi-three-dots-vertical"></i>
+                                            </button>
+
+                                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+
+                                                <li>
+                                                    <a asp-action="EditSupplierContact"
+                                                       asp-route-id="@item.Id"
+                                                       class="dropdown-item">
+                                                        <i class="bi bi-pencil me-2"></i>
+                                                        Editar contato
+                                                    </a>
+                                                </li>
+
+                                            </ul>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                @* MOBILE: CARDS *@
+                <div class="d-lg-none p-3" id="ContactCards">
+
+                    <div class="d-flex flex-column gap-3">
+
+                        @foreach (var item in data)
+                        {
+                            var searchText = $"{item.Name} {item.Phone} {item.Email}";
+
+                            <div class="list-card contact-item"
+                                 data-search="@searchText">
+
+                                @* CABEÇALHO *@
+                                <div class="d-flex justify-content-between align-items-center gap-2">
+
+                                    <div class="d-flex align-items-center gap-2 flex-grow-1"
+                                         style="min-width: 0;">
+
+                                        <div class="bg-white rounded-3 p-2 text-primary flex-shrink-0">
+                                            <i class="bi bi-person fs-5"></i>
+                                        </div>
+
+                                        <div class="item-description">
+
+                                            <div class="fw-bold text-truncate">
+                                                @item.Name
+                                            </div>
+
+                                            <small class="text-muted">
+                                                Representante
+                                            </small>
+
+                                        </div>
+
+                                    </div>
+
+                                    <div class="dropdown flex-shrink-0">
+
+                                        <button class="btn btn-outline-secondary btn-sm"
+                                                type="button"
+                                                data-bs-toggle="dropdown"
+                                                data-bs-display="static"
+                                                data-bs-boundary="viewport"
+                                                aria-expanded="false"
+                                                title="Ações">
+                                            <i class="bi bi-three-dots-vertical"></i>
+                                        </button>
+
+                                        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+
+                                            <li>
+                                                <a asp-action="EditSupplierContact"
+                                                   asp-route-id="@item.Id"
+                                                   class="dropdown-item">
+                                                    <i class="bi bi-pencil me-2"></i>
+                                                    Editar contato
+                                                </a>
+                                            </li>
+
+                                        </ul>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="card-divider"></div>
+
+                                @* INFORMAÇÕES *@
+                                <div class="row g-2">
+
+                                    <div class="col-12">
+                                        <div class="info-card">
+
+                                            <span class="info-label">
+                                                <i class="bi bi-telephone me-1"></i>
+                                                Telefone
+                                            </span>
+
+                                            <div class="info-value">
+                                                @(item.Phone ?? "—")
+                                            </div>
+
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <div class="info-card">
+
+                                            <span class="info-label">
+                                                <i class="bi bi-envelope me-1"></i>
+                                                E-mail
+                                            </span>
+
+                                            <div class="info-value">
+                                                @(item.Email ?? "—")
+                                            </div>
+
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        }
+
+                    </div>
+
+                </div>
+
+                @* NENHUM RESULTADO NA PESQUISA *@
+                <div id="EmptySearch" class="d-none text-center py-5">
+
+                    <div class="mb-3">
+                        <i class="bi bi-search text-muted" style="font-size: 2.5rem;"></i>
+                    </div>
+
+                    <h6 class="fw-semibold mb-1">
+                        Nenhum contato encontrado
+                    </h6>
+
+                    <p class="text-muted small mb-3">
+                        Não encontramos contatos com os termos informados.
+                    </p>
+
+                    <button type="button"
+                            id="resetSearch"
+                            class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-x-circle me-1"></i>
+                        Limpar pesquisa
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+    else
+    {
+        @* ESTADO VAZIO *@
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-body text-center py-5">
+
+                <div class="mb-3">
+                    <svg-icon name="person-lines-fill" class="text-muted" width="48" height="48" />
+                </div>
+
+                <h5 class="fw-semibold mb-2">
+                    Nenhum contato cadastrado
+                </h5>
+
+                <p class="text-muted mb-4">
+                    Cadastre os representantes deste fornecedor para manter os contatos organizados.
+                </p>
+
+                <a asp-action="CreateSupplierContact"
+                   asp-route-supplierid="@Model.SupplierId"
+                   class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Adicionar primeiro contato
+                </a>
+
+            </div>
+
+        </div>
+    }
+
+</div>
+
+@section Scripts {
+    @if (data.Any())
+    {
+        <script src="~/js/admin/supplier-contact-list.js" asp-append-version="true"></script>
+    }
+}

@@ -21,6 +21,8 @@ namespace FS.Store.DAL.Context
         public DbSet<PaymentTerminal> PaymentTerminals { get; set; } = default!;
         public DbSet<Role> Roles { get; set; } = default!;
         public DbSet<SellerTotalSales> SellerTotalSales { get; set; } = default!;
+        public DbSet<Supplier> Suppliers { get; set; } = default!;
+        public DbSet<SupplierContact> SupplierContacts { get; set; } = default!;
         public DbSet<User> Users { get; set; } = default!;
         #endregion
 

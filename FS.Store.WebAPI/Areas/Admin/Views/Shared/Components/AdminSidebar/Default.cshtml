@@ -110,6 +110,24 @@
                 </div>
                 @if (User.IsManagerOrGreater())
                 {
+                    <button class="nav-link sidebar-menu-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#supplierSubmenu" aria-expanded="" aria-controls="supplierSubmenu">
+                        <svg-icon name="suppliers" />
+                        <span class="flex-grow-1 text-start">Fornecedores</span>
+                        <i class="bi bi-chevron-down submenu-chevron"></i>
+                    </button>
+
+                    <div class="collapse" id="supplierSubmenu">
+                        <nav class="nav flex-column sidebar-subnav">
+                            <a asp-area="Admin" asp-controller="Supplier" asp-action="Create" class="nav-link">
+                                <svg-icon name="handshake_add" />
+                                <span>Cadastro</span>
+                            </a>
+                            <a asp-area="Admin" asp-controller="Supplier" asp-action="Index" class="nav-link">
+                                <svg-icon name="person-lines-fill" />
+                                <span>Lista</span>
+                            </a>
+                        </nav>
+                    </div>
                     <a asp-area="Admin" asp-controller="PaymentTerminal" asp-action="Index" class="nav-link">
                         <svg xmlns="http://www.w3.org/2000/svg"
                              width="24"

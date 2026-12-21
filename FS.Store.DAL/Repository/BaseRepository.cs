@@ -47,7 +47,7 @@ namespace FS.Store.DAL.Repository
         }
         #endregion
 
-        public async Task<Entity?> AddOrUpdateAsync(Entity e, bool changePassword = false)
+        public async Task<Entity> AddOrUpdateAsync(Entity e, bool changePassword = false)
         {
             if (IsNewId(e.Id))
                 await entities.AddAsync(e);

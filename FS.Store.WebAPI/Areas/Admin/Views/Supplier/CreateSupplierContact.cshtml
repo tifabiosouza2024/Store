@@ -1,0 +1,138 @@
+﻿@model SupplierContactCreateViewModel
+
+@{
+    ViewData["Title"] = "Novo contato de fornecedor";
+}
+
+<div class="container py-4">
+
+    @* Cabeçalho *@
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-3">
+            <i class="bi bi-person-lines-fill fs-3"></i>
+        </div>
+
+        <div>
+            <h1 class="h4 mb-1">Novo contato</h1>
+            <p class="text-muted mb-0">
+                Cadastre um contato vinculado a um fornecedor.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12 col-lg-8 col-xl-7">
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+
+                    <form asp-action="CreateSupplierContact" method="post">
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="alert alert-danger"
+                             role="alert"></div>
+
+                        @* Dados do contato *@
+                        <h5 class="mb-3">
+                            <i class="bi bi-person-vcard me-2 text-primary"></i>
+                            Dados do contato
+                        </h5>
+
+                        <div class="mb-3">
+                            <label asp-for="Name" class="form-label">
+                                Nome <span class="text-danger">*</span>
+                            </label>
+
+                            <input asp-for="Name"
+                                   class="form-control"
+                                   placeholder="Nome completo do contato"
+                                   autofocus />
+
+                            <span asp-validation-for="Name"
+                                  class="text-danger small"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-12 col-md-6 mb-3">
+                                <label asp-for="Phone" class="form-label"></label>
+
+                                <input asp-for="Phone"
+                                       class="form-control"
+                                       placeholder="(00) 00000-0000"
+                                       type="tel" />
+
+                                <span asp-validation-for="Phone"
+                                      class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-12 col-md-6 mb-3">
+                                <label asp-for="Email" class="form-label"></label>
+
+                                <input asp-for="Email"
+                                       class="form-control"
+                                       placeholder="contato@empresa.com"
+                                       type="email" />
+
+                                <span asp-validation-for="Email"
+                                      class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        @* Fornecedor associado *@
+                        <h5 class="mb-3">
+                            <i class="bi bi-building me-2 text-primary"></i>
+                            Fornecedor associado
+                        </h5>
+
+                        <div class="mb-3">
+                            <label asp-for="SupplierId" class="form-label">
+                                Fornecedor <span class="text-danger">*</span>
+                            </label>
+
+                            <select asp-for="SupplierId"
+                                    asp-items="Model.Suppliers"
+                                    class="form-select">
+                                <option value="">Selecione um fornecedor</option>
+                            </select>
+
+                            <span asp-validation-for="SupplierId"
+                                  class="text-danger small"></span>
+
+                            <div class="form-text">
+                                Selecione o fornecedor ao qual este contato pertence.
+                            </div>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        @* Ações *@
+                        <div class="d-flex flex-column-reverse flex-sm-row justify-content-end gap-2">
+
+                            <a asp-action="Index"
+                               class="btn btn-outline-secondary">
+                                <i class="bi bi-x-lg me-1"></i>
+                                Cancelar
+                            </a>
+
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg me-1"></i>
+                                Salvar contato
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

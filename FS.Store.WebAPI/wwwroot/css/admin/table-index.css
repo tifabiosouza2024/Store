@@ -1,0 +1,85 @@
+﻿/* Cards de itens */
+.list-card {
+    background-color: #F1F4FA;
+    border: 1px solid #e2e7f0;
+    border-radius: 10px;
+    padding: 16px;
+    transition: background-color .2s ease;
+}
+
+    .list-card:hover {
+        background-color: #eaf0fa;
+    }
+
+    .list-card .item-description {
+        min-width: 0;
+    }
+
+/* Blocos de informação */
+.info-card {
+    background-color: #fff;
+    border: 1px solid #e9edf4;
+    border-radius: 8px;
+    padding: 10px 12px;
+    height: 100%;
+}
+
+.info-label {
+    display: block;
+    color: #6c757d;
+    font-size: .75rem;
+    margin-bottom: 4px;
+}
+
+.info-value {
+    font-weight: 600;
+    font-size: .9rem;
+    overflow-wrap: anywhere;
+}
+
+/* Separador dentro dos cards */
+.card-divider {
+    border-top: 1px solid #dce3ef;
+    margin: 14px 0;
+}
+
+/* Área de filtros */
+.filters {
+    background-color: #fff;
+    border: 1px solid #e9edf4;
+    border-radius: 10px;
+    padding: 18px;
+}
+
+/* Área de resumo */
+.summary {
+    background: linear-gradient(135deg, #e8f7ee, #f5fbf7);
+    border: 1px solid #ccebd8;
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.summary-value {
+    color: #198754;
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+
+.summary-icon {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background-color: rgba(25, 135, 84, .12);
+    color: #198754;
+    font-size: 1.6rem;
+}
+
+/* Títulos de seção */
+.section-title {
+    font-weight: 600;
+    font-size: .875rem;
+    color: var(--bs-primary);
+}

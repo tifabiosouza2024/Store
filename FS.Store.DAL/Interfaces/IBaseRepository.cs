@@ -7,7 +7,7 @@ namespace FS.Store.DAL.Interfaces
 {
     public interface IBaseRepository<Entity, Id> where Entity : BaseEntity<Id>
     {
-        Task<Entity?> AddOrUpdateAsync(Entity e, bool changePassword = false);
+        Task<Entity> AddOrUpdateAsync(Entity e, bool changePassword = false);
 
         Task<int> CountAsync(Expression<Func<Entity, bool>>? filter = null);
 

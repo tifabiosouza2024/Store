@@ -43,5 +43,4 @@ $(document).ready(function () {
         digits: 2,
         radixPoint: (typeof radixPoint !== 'undefined') ? radixPoint : ','
     });
-    $('.cnpj').inputmask('99.999.999/9999-99');
 });

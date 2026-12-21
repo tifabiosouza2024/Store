@@ -1,0 +1,142 @@
+﻿@model CreateSupplierViewModel
+
+@{
+    ViewData["Title"] = Model.Id > 0 ? "Editar Fornecedor" : "Cadastro de Fornecedor";
+
+    var isEdit = Model.Id > 0;
+}
+
+<div class="container py-4">
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-3">
+            <i class="bi bi-truck fs-3"></i>
+        </div>
+
+        <div>
+            <h4 class="mb-1">
+                @(isEdit ? "Editar Fornecedor" : "Cadastro de Fornecedor")
+            </h4>
+            <p class="text-muted mb-0">
+                @(isEdit ? "Atualize as informações cadastrais e de contato do fornecedor." : "Registre as informações cadastrais e de contato do fornecedor.")
+            </p>
+        </div>
+    </div>
+
+    <form asp-action="Form" method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <div asp-validation-summary="ModelOnly"             class="alert alert-danger border-0 shadow-sm">
+        </div>
+
+        <!-- Dados cadastrais -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="mb-0">
+                    <i class="bi bi-building me-2 text-primary"></i>
+                    Dados cadastrais
+                </h6>
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label asp-for="PersonType" class="form-label"></label>
+                        <select asp-for="PersonType" asp-items="Html.GetEnumSelectList<PersonTypeEnum>()" class="form-select"></select>
+                        <span asp-validation-for="PersonType" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="TaxId" class="form-label"></label>
+                        <input asp-for="TaxId" class="form-control" placeholder="CPF/CNPJ" />
+                        <span asp-validation-for="TaxId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4" id="LegalNameContainer">
+                        <label asp-for="LegalName" class="form-label"></label>
+                        <input asp-for="LegalName" class="form-control" placeholder="Razão social" />
+                        <span asp-validation-for="LegalName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label asp-for="TradeName" class="form-label"></label>
+                        <input asp-for="TradeName" class="form-control" placeholder="Nome do fornecedor" />
+                        <span asp-validation-for="TradeName" class="text-danger small"></span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Informações de contato -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="mb-0">
+                    <i class="bi bi-telephone me-2 text-primary"></i>
+                    Informações de contato
+                </h6>
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label asp-for="Phone" class="form-label"></label>
+                        <input asp-for="Phone" class="form-control" id="Phone" placeholder="(00) 00000-0000" />
+                        <span asp-validation-for="Phone" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" type="email" placeholder="fornecedor@email.com" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ações -->
+        <div class="d-flex justify-content-end gap-2">
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                Cancelar
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-lg me-1"></i>
+                Salvar fornecedor
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const personType = document.getElementById('PersonType');
+            const taxId = $('#TaxId');
+            const legalNameContainer = document.getElementById('LegalNameContainer');
+
+            const PERSON_INDIVIDUAL = '@((int)PersonTypeEnum.Individual)';
+            const PERSON_LEGAL_ENTITY = '@((int)PersonTypeEnum.LegalEntity)';
+
+            function updatePersonType() {
+                const isLegalEntity = personType.value === PERSON_LEGAL_ENTITY;
+
+                taxId.inputmask('remove');
+
+                taxId.removeClass('cpf cnpj');
+                taxId.addClass(isLegalEntity ? 'cnpj' : 'cpf');
+                
+                taxId.inputmask(isLegalEntity ? '99.999.999/9999-99' : '999.999.999-99');
+
+                legalNameContainer.classList.toggle('d-none', !isLegalEntity);
+            }
+
+            personType.addEventListener('change', updatePersonType);
+
+            updatePersonType();
+        });
+    </script>
+}

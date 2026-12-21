@@ -1,0 +1,405 @@
+﻿@model SupplierListViewModel
+
+@{
+    ViewData["Title"] = "Fornecedores";
+
+    var data = Model.Suppliers?.ToList() ?? [];
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin/table.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin/table-index.css" asp-append-version="true" />
+}
+
+<div class="container py-4">
+
+    @* CABEÇALHO *@
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+
+        <div>
+            <h4 class="mb-1">Fornecedores</h4>
+
+            <p class="text-muted mb-0">
+                Gerencie os fornecedores cadastrados na sua operação.
+            </p>
+        </div>
+
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>
+            Novo fornecedor
+        </a>
+
+    </div>
+
+    @if (data.Any())
+    {
+        @* PESQUISA *@
+        <div class="filters mb-4">
+
+            <label for="Search" class="form-label fw-semibold">
+                Pesquisar fornecedores
+            </label>
+
+            <div class="input-group">
+
+                <span class="input-group-text bg-body">
+                    <i class="bi bi-search text-muted"></i>
+                </span>
+
+                <input type="search"
+                       id="Search"
+                       class="form-control"
+                       placeholder="Nome, razão social, CPF/CNPJ, telefone ou e-mail..."
+                       autocomplete="off" />
+
+                <button type="button"
+                        id="clearSearch"
+                        class="btn btn-outline-secondary"
+                        title="Limpar pesquisa">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+
+            </div>
+
+            <div class="form-text">
+                Digite para filtrar automaticamente os fornecedores.
+            </div>
+
+        </div>
+
+        @* LISTAGEM *@
+        <div class="card border-0 shadow-sm">
+
+            @* CABEÇALHO DA LISTAGEM *@
+            <div class="card-header bg-white border-bottom py-3">
+
+                <div class="d-flex justify-content-between align-items-center gap-2">
+
+                    <h6 class="mb-0 fw-semibold">
+                        <svg-icon name="person-lines-fill" />
+                        Fornecedores cadastrados
+                    </h6>
+
+                    <span class="text-muted small" id="SupplierCount">
+                        @data.Count @(data.Count == 1 ? "fornecedor" : "fornecedores")
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="card-body p-0">
+
+                <div class="d-none d-lg-block">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th table-header-ordered field="@nameof(Supplier.TradeName)" header-text="Fornecedor"></th>
+                                <th table-header-ordered field="@nameof(Supplier.LegalName)" header-text="Razão social"></th>
+                                <th table-header-ordered field="@nameof(Supplier.TaxId)" header-text="CPF/CNPJ"></th>
+                                <th table-header-ordered field="@nameof(Supplier.PersonType)" header-text="Tipo" class="text-center"></th>
+                                <th>Telefone</th>
+                                <th>E-mail</th>
+                                <th class="text-end">Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="SupplierTableBody">
+                            @foreach (var item in data)
+                            {
+                                var searchText = $"{item.TradeName} {item.LegalName} {item.TaxId} {item.Phone} {item.Email} {item.PersonType}";
+                                <tr class="supplier-item" data-search="@searchText">
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="fw-semibold">
+                                                @item.TradeName
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @(item.LegalName ?? "—")
+                                    </td>
+                                    <td>
+                                        @(item.TaxId ?? "—")
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge rounded-pill text-bg-light border">
+                                            @item.PersonType.GetDisplayName()
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @(item.Phone ?? "—")
+                                    </td>
+                                    <td>
+                                        @(item.Email ?? "—")
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="dropdown">
+                                            <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Ações">
+                                                <i class="bi bi-three-dots-vertical"></i>
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                                <li>
+                                                    <a asp-action="Details" asp-route-id="@item.Id" class="dropdown-item">
+                                                        <i class="bi bi-eye me-2 text-primary"></i>
+                                                        Visualizar detalhes
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a asp-action="Edit" asp-route-id="@item.Id" class="dropdown-item">
+                                                        <i class="bi bi-pencil me-2"></i>
+                                                        Editar fornecedor
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a asp-action="CreateSupplierContact" asp-route-supplierid="@item.Id" class="dropdown-item">
+                                                        <i class="bi bi-plus me-2"></i>
+                                                        Adicionar Representante
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a asp-action="SupplierContactList" asp-route-supplierid="@item.Id" class="dropdown-item">
+                                                        <svg-icon name="person-lines-fill" class="me-2" />
+                                                        Ver Representantes
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                @* MOBILE: CARDS *@
+                <div class="d-lg-none p-3" id="SupplierCards">
+                    <div class="d-flex flex-column gap-3">
+                        @foreach (var item in data)
+                        {
+                            var searchText = $"{item.TradeName} {item.LegalName} {item.TaxId} {item.Phone} {item.Email} {item.PersonType}";
+
+                            <div class="list-card supplier-item" data-search="@searchText">
+                                <div class="d-flex justify-content-between align-items-center gap-2">
+                                    <div class="d-flex align-items-center gap-2 flex-grow-1" style="min-width: 0;">
+                                        <div class="bg-white rounded-3 p-2 text-primary flex-shrink-0">
+                                            <i class="bi bi-building fs-5"></i>
+                                        </div>
+                                        <div class="item-description">
+                                            <div class="fw-bold text-truncate">
+                                                @item.TradeName
+                                            </div>
+                                            <small class="text-muted d-block text-truncate">
+                                                @(item.LegalName ?? "Razão social não informada")
+                                            </small>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+
+                                        <span class="badge rounded-pill text-bg-light border">
+                                            @item.PersonType.GetDisplayName()
+                                        </span>
+
+                                        <div class="dropdown">
+                                            <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-boundary="viewport" aria-expanded="false" title="Ações">
+                                                <i class="bi bi-three-dots-vertical"></i>
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                                <li>
+                                                    <a asp-action="Details" asp-route-id="@item.Id" class="dropdown-item">
+                                                        <i class="bi bi-eye me-2 text-primary"></i>
+                                                        Visualizar detalhes
+                                                    </a>
+                                                </li>
+
+                                                <li>
+                                                    <a asp-action="Edit" asp-route-id="@item.Id" class="dropdown-item">
+                                                        <i class="bi bi-pencil me-2"></i>
+                                                        Editar fornecedor
+                                                    </a>
+                                                </li>
+                                                
+                                                <li>
+                                                    <a asp-action="CreateSupplierContact" asp-route-supplierid="@item.Id" class="dropdown-item">
+                                                        <i class="bi bi-plus me-2"></i>
+                                                        Adicionar Representante
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a asp-action="SupplierContactList" asp-route-supplierid="@item.Id" class="dropdown-item">
+                                                        <svg-icon name="person-lines-fill" class="me-2" />
+                                                        Ver Representantes
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="card-divider"></div>
+
+                                @* INFORMAÇÕES *@
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <div class="info-card">
+                                            <span class="info-label">
+                                                <i class="bi bi-person-vcard me-1"></i>
+                                                CPF/CNPJ
+                                            </span>
+
+                                            <div class="info-value">
+                                                @(item.TaxId ?? "—")
+                                            </div>
+
+                                        </div>
+                                    </div>
+
+                                    <div class="col-6">
+                                        <div class="info-card">
+                                            <span class="info-label">
+                                                <i class="bi bi-telephone me-1"></i>
+                                                Telefone
+                                            </span>
+                                            <div class="info-value">
+                                                @(item.Phone ?? "—")
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <div class="info-card">
+                                            <span class="info-label">
+                                                <i class="bi bi-envelope me-1"></i>
+                                                E-mail
+                                            </span>
+                                            <div class="info-value">
+                                                @(item.Email ?? "—")
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @* NENHUM RESULTADO NA PESQUISA *@
+                <div id="EmptySearch" class="d-none text-center py-5">
+
+                    <div class="mb-3">
+                        <i class="bi bi-search text-muted" style="font-size: 2.5rem;"></i>
+                    </div>
+
+                    <h6 class="fw-semibold mb-1">
+                        Nenhum fornecedor encontrado
+                    </h6>
+                    <p class="text-muted small mb-3">
+                        Não encontramos fornecedores com os termos informados.
+                    </p>
+                    <button type="button" id="resetSearch" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-x-circle me-1"></i>
+                        Limpar pesquisa
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        @* ESTADO VAZIO *@
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <div class="mb-3">
+                    <i class="bi bi-buildings text-muted" style="font-size: 3rem;"></i>
+                </div>
+                <h5 class="fw-semibold mb-2">
+                    Nenhum fornecedor cadastrado
+                </h5>
+                <p class="text-muted mb-4">
+                    Cadastre seu primeiro fornecedor para começar a organizar seus registros.
+                </p>
+                <a asp-action="Create" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Cadastrar fornecedor
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    @if (data.Any())
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+
+                const search = document.getElementById('Search');
+                const clearSearch = document.getElementById('clearSearch');
+                const resetSearch = document.getElementById('resetSearch');
+                const emptySearch = document.getElementById('EmptySearch');
+                const supplierCount = document.getElementById('SupplierCount');
+
+                const desktopItems = document.querySelectorAll('#SupplierTableBody .supplier-item');
+                const mobileItems = document.querySelectorAll('#SupplierCards .supplier-item');
+
+                function filterSuppliers() {
+
+                    const term = normalizeText(search.value.trim());
+
+                    let visibleCount = 0;
+
+                    function filterItems(items, countResults) {
+
+                        items.forEach(item => {
+
+                            const content = normalizeText(item.dataset.search);
+                            const visible = content.includes(term);
+
+                            item.classList.toggle('d-none', !visible);
+
+                            if (visible && countResults)
+                                visibleCount++;
+
+                        });
+
+                    }
+
+                    filterItems(desktopItems, true);
+                    filterItems(mobileItems, false);
+
+                    const hasResults = visibleCount > 0;
+
+                    emptySearch.classList.toggle(
+                        'd-none',
+                        hasResults || !term
+                    );
+
+                    supplierCount.textContent =
+                        `${visibleCount} ${visibleCount === 1 ? 'fornecedor' : 'fornecedores'}`;
+
+                }
+
+                function clearSearchValue() {
+
+                    search.value = '';
+                    filterSuppliers();
+                    search.focus();
+
+                }
+
+                function normalizeText(text) {
+                    return text
+                        .normalize('NFD')
+                        .replace(/[\u0300-\u036f]/g, '')
+                        .toLocaleLowerCase('pt-BR');
+                }
+
+                search.addEventListener('input', filterSuppliers);
+                clearSearch.addEventListener('click', clearSearchValue);
+                resetSearch?.addEventListener('click', clearSearchValue);
+
+            });
+        </script>
+    }
+}

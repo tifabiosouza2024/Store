@@ -1,9 +1,9 @@
-﻿/* Tabela */
-.table {
+﻿/* Tabelas administrativas */
+.app-table {
     --bs-table-hover-bg: rgba(0, 0, 0, .025);
 }
 
-    .table > thead > tr > th {
+    .app-table > thead > tr > th {
         font-size: .8rem;
         font-weight: 600;
         color: var(--bs-secondary-color);
@@ -13,20 +13,20 @@
         border-bottom-width: 1px;
     }
 
-    .table > tbody > tr > td {
+    .app-table > tbody > tr > td {
         padding: .9rem .75rem;
         font-size: .875rem;
     }
 
-/* Cabeçalho ordenável */
-th[data-field] {
-    cursor: pointer;
-    user-select: none;
-}
-
-    th[data-field]:hover {
-        color: var(--bs-primary);
+    /* Cabeçalho ordenável */
+    .app-table th[data-field] {
+        cursor: pointer;
+        user-select: none;
     }
+
+        .app-table th[data-field]:hover {
+            color: var(--bs-primary);
+        }
 
 .order-by {
     margin-left: .35rem;
@@ -34,12 +34,12 @@ th[data-field] {
     opacity: .65;
 }
 
-/* Paginação */
-.pagination {
+/* Paginação administrativa */
+.app-pagination {
     gap: .2rem;
 }
 
-    .pagination .page-link {
+    .app-pagination .page-link {
         border-radius: .375rem !important;
         border: 0;
         color: var(--bs-secondary-color);
@@ -47,16 +47,16 @@ th[data-field] {
         text-align: center;
     }
 
-    .pagination .page-item.active .page-link {
+    .app-pagination .page-item.active .page-link {
         background-color: var(--bs-primary);
         color: white;
     }
 
-    .pagination .page-item:not(.active):not(.disabled) .page-link:hover {
+    .app-pagination .page-item:not(.active):not(.disabled) .page-link:hover {
         background-color: var(--bs-tertiary-bg);
     }
 
-    .pagination .page-item.disabled .page-link {
+    .app-pagination .page-item.disabled .page-link {
         background-color: transparent;
         opacity: .4;
     }
