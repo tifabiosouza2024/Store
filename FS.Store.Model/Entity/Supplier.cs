@@ -38,6 +38,9 @@ namespace FS.Store.Model.Entity
         public string? TaxId { get; set; }
 
         public virtual ICollection<SupplierContact>? SupplierContacts { get; set; }
+        public virtual ICollection<SupplierInvoice>? Invoices { get; set; }
+        public virtual ICollection<SupplierPayment>? Payments { get; set; }
+
 
         [Column("operation_id")]
         [ForeignKey("operation_id")]

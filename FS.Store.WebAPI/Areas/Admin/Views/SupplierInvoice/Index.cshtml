@@ -1,0 +1,314 @@
+﻿@model SupplierInvoiceIndexViewModel
+
+@{
+    ViewData["Title"] = "Notas de Fornecedores";
+
+    var invoices = Model.Invoices?.Data?.Where(x => x != null).ToList() ?? [];
+    var pagination = Model.Invoices;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/table.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/table-index.css" asp-append-version="true" />
+}
+
+<div class="container-fluid">
+    <!-- Cabeçalho -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-3">
+                <i class="bi bi-receipt fs-3"></i>
+            </div>
+            <div>
+                <h4 class="mb-1">Notas de Fornecedores</h4>
+                <p class="text-muted mb-0">
+                    Gerencie as notas e acompanhe os pagamentos dos fornecedores.
+                </p>
+            </div>
+        </div>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>
+            Nova Nota
+        </a>
+    </div>
+
+    @* FILTROS *@
+    <div class="cash-history-filters mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-2">
+                <div class="input-group">
+                    <span class="input-group-text bg-body">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input asp-for="Search" class="form-control" placeholder="Pesquisar nº nota..." autocomplete="off" />
+                    <button type="button" id="clearSearch" class="btn btn-outline-secondary" title="Limpar pesquisa">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="col-12 col-md-2">
+                <label asp-for="Status" class="form-label fw-semibold">
+                    Status
+                </label>
+                <select asp-for="Status" class="form-select">
+                    <option value="">Todos</option>
+                    @foreach (var status in Html.GetEnumSelectList<SupplierInvoiceStatusEnum>())
+                    {
+                        <option value="@status.Value" selected="@(int.Parse(status.Value) == (int?)Model.Status)">
+                            @status.Text
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-12 col-md-2">
+                <label asp-for="Period" class="form-label fw-semibold">
+                    Período
+                </label>
+                <select asp-for="Period" class="form-select">
+                    @if (User.IsManagerOrGreater())
+                    {
+                        foreach (var period in Html.GetEnumSelectList<DatePeriodEnum>())
+                        {
+                            <option value="@period.Value" selected="@((int)Model.Period == int.Parse(period.Value))">
+                                @period.Text
+                            </option>
+                        }
+                    }
+                    else
+                    {
+                        foreach (var period in Html.GetEnumSelectList<SellerDatePeriodEnum>())
+                        {
+                            <option value="@period.Value" selected="@((int)Model.Period == int.Parse(period.Value))">
+                                @period.Text
+                            </option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label asp-for="StartDate" class="form-label fw-semibold">
+                    Data inicial
+                </label>
+                <input type="date" asp-for="StartDate" class="form-control" max="@DateTime.Now.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-6 col-md-2">
+                <label asp-for="EndDate" class="form-label fw-semibold">
+                    Data final
+                </label>
+                <input type="date" asp-for="EndDate" class="form-control" max="@DateTime.Now.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-12 col-md-2 btn-group">
+                <button type="button" id="applyTableChanges" class="btn btn-primary w-50">
+                    <i class="bi bi-funnel me-1"></i>
+                    Aplicar
+                </button>
+                <button type="button" id="clearFilters" class="btn btn-warning w-50">
+                    <i class="bi bi-x-circle-fill me-1"></i>
+                    Limpar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Listagem -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <!-- Pesquisa -->
+            <div class="row g-3 align-items-center mb-3">
+                <div class="col-12 col-md-auto ms-md-auto text-md-end">
+                    <span class="text-muted small">
+                        @pagination?.TotalItems nota(s) cadastrada(s)
+                    </span>
+                </div>
+            </div>
+            @if (invoices.Any())
+            {
+                <!-- Desktop -->
+                <div class="d-none d-lg-block">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th table-header-ordered field="InvoiceNumber" header-text="Número da Nota"></th>
+                                <th table-header-ordered
+                                    field="Supplier.TradeName"
+                                    header-text="Fornecedor">
+                                </th>
+                                <th table-header-ordered field="Date" header-text="Data de Emissão"></th>
+                                <th table-header-ordered field="Amount" header-text="Valor" is-number="true" classes="text-end"></th>
+                                <th table-header-ordered field="Status" header-text="Status"></th>
+                                @if (User.IsManagerOrGreater())
+                                {
+                                    <th class="text-end" style="width: 80px;">
+                                        Ações
+                                    </th>
+                                }
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var invoice in invoices)
+                            {
+                                var statusClass = invoice.Status switch
+                                {
+                                    SupplierInvoiceStatusEnum.Open => "bg-warning text-dark",
+                                    SupplierInvoiceStatusEnum.PartiallyPaid => "bg-info text-dark",
+                                    SupplierInvoiceStatusEnum.Paid => "bg-success",
+                                    _ => "bg-secondary"
+                                };
+                                <tr>
+                                    <td class="fw-semibold">
+                                        @invoice.InvoiceNumber
+                                    </td>
+                                    <td>
+                                        @invoice.Supplier?.TradeName
+                                    </td>
+                                    <td>
+                                        @invoice.Date.ToString("dd/MM/yyyy")
+                                    </td>
+                                    <td class="text-end">
+                                        @invoice.Amount.ToString("C2")
+                                    </td>
+                                    <td>
+                                        <span class="badge @statusClass">
+                                            @invoice.Status.GetDisplayName()
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="dropdown">
+                                            <button class="btn btn-sm btn-light border" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                                <i class="bi bi-three-dots-vertical"></i>
+                                            </button>
+                                            @if (User.IsManagerOrGreater())
+                                            {
+                                                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                                    <li>
+                                                        <a class="dropdown-item" asp-action="Details" asp-route-id="@invoice.Id">
+                                                            <i class="bi bi-eye me-2"></i>
+                                                            Visualizar
+                                                        </a>
+                                                    </li>
+
+                                                    <li>
+                                                        <a class="dropdown-item" asp-action="Edit" asp-route-id="@invoice.Id">
+                                                            <i class="bi bi-pencil me-2"></i>
+                                                            Editar
+                                                        </a>
+                                                    </li>
+                                                </ul>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Mobile -->
+                <div class="d-lg-none">
+                    <div class="row g-3">
+                        @foreach (var invoice in invoices)
+                        {
+                            var statusClass = invoice.Status switch
+                            {
+                                SupplierInvoiceStatusEnum.Open => "bg-warning text-dark",
+                                SupplierInvoiceStatusEnum.PartiallyPaid => "bg-info text-dark",
+                                SupplierInvoiceStatusEnum.Paid => "bg-success",
+                                _ => "bg-secondary"
+                            };
+
+                            <div class="col-12">
+                                <div class="card border shadow-none h-100">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                            <div>
+                                                <div class="text-muted small mb-1">
+                                                    Nota / Pedido
+                                                </div>
+                                                <div class="fw-semibold">
+                                                    @invoice.InvoiceNumber
+                                                </div>
+                                            </div>
+                                            <span class="badge @statusClass">
+                                                @invoice.Status.GetDisplayName()
+                                            </span>
+                                        </div>
+                                        <div class="mb-3">
+                                            <div class="text-muted small mb-1">
+                                                Fornecedor
+                                            </div>
+                                            <div class="fw-medium">
+                                                @invoice.Supplier?.TradeName
+                                            </div>
+                                        </div>
+                                        <div class="row g-3">
+                                            <div class="col-6">
+                                                <div class="text-muted small mb-1">
+                                                    Emissão
+                                                </div>
+                                                <div>
+                                                    @invoice.Date.ToString("dd/MM/yyyy")
+                                                </div>
+                                            </div>
+                                            <div class="col-6 text-end">
+                                                <div class="text-muted small mb-1">
+                                                    Valor
+                                                </div>
+
+                                                <div class="fw-semibold">
+                                                    @invoice.Amount.ToString("C2")
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <hr />
+                                        <div class="d-flex justify-content-end gap-2">
+                                            <a asp-action="Details" asp-route-id="@invoice.Id" class="btn btn-sm btn-outline-secondary">
+                                                <i class="bi bi-eye me-1"></i>
+                                                Visualizar
+                                            </a>
+                                            <a asp-action="Edit" asp-route-id="@invoice.Id" class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-pencil me-1"></i>
+                                                Editar
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-receipt text-muted display-4"></i>
+                    <h5 class="mt-3">
+                        Nenhuma nota encontrada
+                    </h5>
+                    <p class="text-muted mb-3">
+                        Não foram encontrados notas com os critérios informados.
+                    </p>
+                </div>
+            }
+        </div>
+
+        <!-- Paginação -->
+        @if (pagination != null)
+        {
+            <div class="card-footer bg-white border-0 py-3">
+                <partial name="_Pagination"
+                         model="@(new PaginationViewModel
+                         {
+                             TotalItems = pagination.TotalItems,
+                             QttPerPage = pagination.QttPerPage,
+                             CurrentPage = pagination.CurrentPage
+                         })" />
+            </div>
+        }
+    </div>
+</div>
+
+
+@section Scripts {
+    <script src="~/js/admin/table.js" asp-append-version="true"></script>
+}

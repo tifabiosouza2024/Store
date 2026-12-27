@@ -80,6 +80,9 @@ namespace FS.Store.WebAPI.Configs
             services.AddTransient<IPaymentTerminalService, PaymentTerminalService>();
             services.AddTransient<IRoleService, RoleService>();
             services.AddTransient<ISellerTotalSalesService, SellerTotalSalesService>();
+            services.AddTransient<ISupplierInvoiceService, SupplierInvoiceService>();
+            services.AddTransient<ISupplierPaymentAllocationService, SupplierPaymentAllocationService>();
+            services.AddTransient<ISupplierPaymentService, SupplierPaymentService>();
             services.AddTransient<ISupplierService, SupplierService>();
             services.AddTransient<IUserService, UserService>();
         }
@@ -94,6 +97,9 @@ namespace FS.Store.WebAPI.Configs
             services.AddTransient<IPaymentTerminalRepository, PaymentTerminalRepository>();
             services.AddTransient<IRoleRepository, RoleRepository>();
             services.AddTransient<ISellerTotalSalesRepository, SellerTotalSalesRepository>();
+            services.AddTransient<ISupplierInvoiceRepository, SupplierInvoiceRepository>();
+            services.AddTransient<ISupplierPaymentAllocationRepository, SupplierPaymentAllocationRepository>();
+            services.AddTransient<ISupplierPaymentRepository, SupplierPaymentRepository>();
             services.AddTransient<ISupplierRepository, SupplierRepository>();
             services.AddTransient<IUserRepository, UserRepository>();
         }
@@ -103,6 +109,7 @@ namespace FS.Store.WebAPI.Configs
             services.AddScoped<AuthHelper>();
             services.AddScoped<CashSessionHelper>();
             services.AddScoped<CurrentUserHelper>();
+            services.AddScoped<InvoiceHelper>();
             services.AddScoped<PasswordHelper>();
         }
 

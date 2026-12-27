@@ -15,7 +15,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261221152135_CreateSupplierEntity";
+    public override string LastMigrationId => "20261227020301_CreateSupplierInvoicesPaymentsEntity";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1062,6 +1062,208 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("supplier_contacts");
             });
 
+        modelBuilder.Entity("FS.Store.Model.Entity.SupplierInvoice", b =>
+            {
+                b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint")
+                    .HasColumnName("id");
+
+                b.Property<decimal>("Amount")
+                    .HasColumnType("decimal(18,2)")
+                    .HasColumnName("amount")
+                    .HasComment("Valor total da nota");
+
+                b.Property<Guid?>("ChangedByUserId")
+                    .HasColumnType("char(36)")
+                    .HasColumnName("changed_by_user_id")
+                    .HasComment("ID do Usuário que alterou o caixa");
+
+                b.Property<DateTime>("CreatedAt")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("datetime(0)")
+                    .HasColumnName("created_at")
+                    .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                    .HasComment("Data de criação do registro");
+
+                b.Property<Guid>("CreatedByUserId")
+                    .HasColumnType("char(36)")
+                    .HasColumnName("created_by_user_id")
+                    .HasComment("Usuário que criou a movimentação");
+
+                b.Property<DateTime>("Date")
+                    .HasColumnType("datetime(0)")
+                    .HasColumnName("date")
+                    .HasComment("Data/Hora de emissão");
+
+                b.Property<bool>("Deleted")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("tinyint(1)")
+                    .HasDefaultValue(false)
+                    .HasColumnName("deleted")
+                    .HasComment("registro deletado virtualmente");
+
+                b.Property<string>("InvoiceNumber")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("varchar(50)")
+                    .HasColumnName("invoice_number")
+                    .HasComment("Número da nota/pedido");
+
+                b.Property<Guid>("OperationId")
+                    .HasColumnType("char(36)")
+                    .HasColumnName("operation_id")
+                    .HasComment("ID da Operação");
+
+                b.Property<int>("Status")
+                    .HasColumnType("int")
+                    .HasColumnName("status")
+                    .HasComment("Status da nota (1 - aberto, 2 - parcialmente pago, 3 - pago)");
+
+                b.Property<long>("SupplierId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("supplier_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("datetime(0)")
+                    .HasColumnName("updated_at")
+                    .HasDefaultValueSql("CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP")
+                    .HasComment("Data de atualização do registro");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ChangedByUserId");
+
+                b.HasIndex("CreatedByUserId");
+
+                b.HasIndex("OperationId");
+
+                b.HasIndex("SupplierId");
+
+                b.ToTable("supplier_invoice");
+            });
+
+        modelBuilder.Entity("FS.Store.Model.Entity.SupplierPayment", b =>
+            {
+                b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint")
+                    .HasColumnName("id");
+
+                b.Property<decimal>("Amount")
+                    .HasColumnType("decimal(18,2)")
+                    .HasColumnName("amount")
+                    .HasComment("Valor total pago ao fornecedor");
+
+                b.Property<Guid?>("ChangedByUserId")
+                    .HasColumnType("char(36)")
+                    .HasColumnName("changed_by_user_id")
+                    .HasComment("ID do Usuário que alterou o caixa");
+
+                b.Property<DateTime>("CreatedAt")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("datetime(0)")
+                    .HasColumnName("created_at")
+                    .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                    .HasComment("Data de criação do registro");
+
+                b.Property<Guid>("CreatedByUserId")
+                    .HasColumnType("char(36)")
+                    .HasColumnName("created_by_user_id")
+                    .HasComment("Usuário que criou a movimentação");
+
+                b.Property<bool>("Deleted")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("tinyint(1)")
+                    .HasDefaultValue(false)
+                    .HasColumnName("deleted")
+                    .HasComment("registro deletado virtualmente");
+
+                b.Property<Guid>("OperationId")
+                    .HasColumnType("char(36)")
+                    .HasColumnName("operation_id")
+                    .HasComment("ID da Operação");
+
+                b.Property<DateTime>("PaidAt")
+                    .HasColumnType("datetime(0)")
+                    .HasColumnName("paid_at")
+                    .HasComment("Data/Hora do pagamento");
+
+                b.Property<long>("SupplierId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("supplier_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("datetime(0)")
+                    .HasColumnName("updated_at")
+                    .HasDefaultValueSql("CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP")
+                    .HasComment("Data de atualização do registro");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ChangedByUserId");
+
+                b.HasIndex("CreatedByUserId");
+
+                b.HasIndex("OperationId");
+
+                b.HasIndex("SupplierId");
+
+                b.ToTable("supplier_payment");
+            });
+
+        modelBuilder.Entity("FS.Store.Model.Entity.SupplierPaymentAllocation", b =>
+            {
+                b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint")
+                    .HasColumnName("id");
+
+                b.Property<decimal>("Amount")
+                    .HasColumnType("decimal(18,2)")
+                    .HasColumnName("amount")
+                    .HasComment("Valor do pagamento");
+
+                b.Property<DateTime>("CreatedAt")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("datetime(0)")
+                    .HasColumnName("created_at")
+                    .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                    .HasComment("Data de criação do registro");
+
+                b.Property<bool>("Deleted")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("tinyint(1)")
+                    .HasDefaultValue(false)
+                    .HasColumnName("deleted")
+                    .HasComment("registro deletado virtualmente");
+
+                b.Property<long>("SupplierInvoiceId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("supplier_invoice_id");
+
+                b.Property<long>("SupplierPaymentId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("supplier_payment_id");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("datetime(0)")
+                    .HasColumnName("updated_at")
+                    .HasDefaultValueSql("CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP")
+                    .HasComment("Data de atualização do registro");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SupplierInvoiceId");
+
+                b.HasIndex("SupplierPaymentId");
+
+                b.ToTable("supplier_payment_allocation");
+            });
+
         modelBuilder.Entity("FS.Store.Model.Entity.User", b =>
             {
                 b.Property<Guid>("Id")
@@ -1400,6 +1602,91 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Supplier");
             });
 
+        modelBuilder.Entity("FS.Store.Model.Entity.SupplierInvoice", b =>
+            {
+                b.HasOne("FS.Store.Model.Entity.User", "ChangedByUser")
+                    .WithMany()
+                    .HasForeignKey("ChangedByUserId");
+
+                b.HasOne("FS.Store.Model.Entity.User", "CreatedByUser")
+                    .WithMany()
+                    .HasForeignKey("CreatedByUserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("FS.Store.Model.Entity.Operation", "Operation")
+                    .WithMany()
+                    .HasForeignKey("OperationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("FS.Store.Model.Entity.Supplier", "Supplier")
+                    .WithMany("Invoices")
+                    .HasForeignKey("SupplierId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("ChangedByUser");
+
+                b.Navigation("CreatedByUser");
+
+                b.Navigation("Operation");
+
+                b.Navigation("Supplier");
+            });
+
+        modelBuilder.Entity("FS.Store.Model.Entity.SupplierPayment", b =>
+            {
+                b.HasOne("FS.Store.Model.Entity.User", "ChangedByUser")
+                    .WithMany()
+                    .HasForeignKey("ChangedByUserId");
+
+                b.HasOne("FS.Store.Model.Entity.User", "CreatedByUser")
+                    .WithMany()
+                    .HasForeignKey("CreatedByUserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("FS.Store.Model.Entity.Operation", "Operation")
+                    .WithMany()
+                    .HasForeignKey("OperationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("FS.Store.Model.Entity.Supplier", "Supplier")
+                    .WithMany("Payments")
+                    .HasForeignKey("SupplierId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("ChangedByUser");
+
+                b.Navigation("CreatedByUser");
+
+                b.Navigation("Operation");
+
+                b.Navigation("Supplier");
+            });
+
+        modelBuilder.Entity("FS.Store.Model.Entity.SupplierPaymentAllocation", b =>
+            {
+                b.HasOne("FS.Store.Model.Entity.SupplierInvoice", "SupplierInvoice")
+                    .WithMany("PaymentAllocations")
+                    .HasForeignKey("SupplierInvoiceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("FS.Store.Model.Entity.SupplierPayment", "SupplierPayment")
+                    .WithMany("Allocations")
+                    .HasForeignKey("SupplierPaymentId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("SupplierInvoice");
+
+                b.Navigation("SupplierPayment");
+            });
+
         modelBuilder.Entity("FS.Store.Model.Entity.User", b =>
             {
                 b.HasOne("FS.Store.Model.Entity.Operation", "LastOperation")
@@ -1432,7 +1719,21 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("FS.Store.Model.Entity.Supplier", b =>
             {
+                b.Navigation("Invoices");
+
+                b.Navigation("Payments");
+
                 b.Navigation("SupplierContacts");
+            });
+
+        modelBuilder.Entity("FS.Store.Model.Entity.SupplierInvoice", b =>
+            {
+                b.Navigation("PaymentAllocations");
+            });
+
+        modelBuilder.Entity("FS.Store.Model.Entity.SupplierPayment", b =>
+            {
+                b.Navigation("Allocations");
             });
 
         modelBuilder.Entity("FS.Store.Model.Entity.User", b =>

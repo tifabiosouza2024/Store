@@ -58,6 +58,13 @@ document.getElementById('Period')?.addEventListener('change', function () {
     });
 });
 
+document.getElementById('clearSearch')?.addEventListener('click', function () {
+    const search = document.getElementById('Search');
+
+    if (search) {
+        search.value = '';
+    }
+});
 // Aplicação dos filtros.
 document.getElementById('applyTableChanges')?.addEventListener('click', function () {
     const params = new URLSearchParams(window.location.search);
@@ -66,6 +73,8 @@ document.getElementById('applyTableChanges')?.addEventListener('click', function
     const startDate = document.getElementById('StartDate')?.value;
     const endDate = document.getElementById('EndDate')?.value;
     const userId = document.getElementById('UserId')?.value;
+    const search = document.getElementById('Search')?.value;
+    const status = document.getElementById('Status')?.value;
 
     if (period)
         params.set('Period', period);
@@ -87,10 +96,24 @@ document.getElementById('applyTableChanges')?.addEventListener('click', function
     else
         params.delete('UserId');
 
+    if (search)
+        params.set('Search', search)
+    else
+        params.delete('Search');
+
+    if (status)
+        params.set('Status', status)
+    else
+        params.delete('Status');
+
     params.set('page', '1');
 
     const url = new URL(window.location.href);
     url.search = params.toString();
 
     window.location.href = url.toString();
+});
+// limpar dos filtros.
+document.getElementById('clearFilters')?.addEventListener('click', function () {
+    window.location.href = window.location.origin + window.location.pathname;
 });

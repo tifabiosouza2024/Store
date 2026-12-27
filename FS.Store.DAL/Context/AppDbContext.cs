@@ -23,6 +23,9 @@ namespace FS.Store.DAL.Context
         public DbSet<SellerTotalSales> SellerTotalSales { get; set; } = default!;
         public DbSet<Supplier> Suppliers { get; set; } = default!;
         public DbSet<SupplierContact> SupplierContacts { get; set; } = default!;
+        public DbSet<SupplierInvoice> SupplierInvoices { get; set; } = default!;
+        public DbSet<SupplierPayment> SupplierPayments { get; set; } = default!;
+        public DbSet<SupplierPaymentAllocation> SupplierPaymentAllocations { get; set; } = default!;
         public DbSet<User> Users { get; set; } = default!;
         #endregion
 

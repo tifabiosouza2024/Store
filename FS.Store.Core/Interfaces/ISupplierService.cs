@@ -6,7 +6,7 @@ namespace FS.Store.Core.Interfaces
     {
         Task<Supplier> AddOrUpdateAsync(Supplier supplier);
 
-        Task<IEnumerable<Supplier>?> GetAllAsync(string? search
+        Task<IEnumerable<Supplier>?> GetAllAsync(string? search = null
             , Func<IQueryable<Supplier>, IQueryable<Supplier>>? orderBy = null
             , Dictionary<string, string>? dynamicSorts = null);
 

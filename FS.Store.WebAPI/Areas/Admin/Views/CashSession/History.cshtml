@@ -124,25 +124,35 @@
     <div class="cash-history-filters mb-4">
         <div class="row g-3 align-items-end">
 
-            <div class="col-12 col-md-4">
-                <label for="Period" class="form-label fw-semibold">
+            <div class="col-12 col-md-3">
+                <label asp-for="Period" class="form-label fw-semibold">
                     Período
                 </label>
 
-                <select id="Period" class="form-select">
-                    <option value="">Personalizado</option>
-
-                    @foreach (var period in Html.GetEnumSelectList<DatePeriodEnum>())
+                <select asp-for="Period" class="form-select">
+                    @if (User.IsManagerOrGreater())
                     {
-                        <option value="@period.Value" selected="@(Model.Period?.ToString() == period.Value)">
-                            @period.Text
-                        </option>
+                        foreach (var period in Html.GetEnumSelectList<DatePeriodEnum>())
+                        {
+                            <option value="@period.Value" selected="@((int)Model.Period == int.Parse(period.Value))">
+                                @period.Text
+                            </option>
+                        }
+                    }
+                    else
+                    {
+                        foreach (var period in Html.GetEnumSelectList<SellerDatePeriodEnum>())
+                        {
+                            <option value="@period.Value" selected="@((int)Model.Period == int.Parse(period.Value))">
+                                @period.Text
+                            </option>
+                        }
                     }
                 </select>
             </div>
 
             <div class="col-6 col-md-3">
-                <label for="StartDate" class="form-label fw-semibold">
+                <label asp-for="StartDate" class="form-label fw-semibold">
                     Data inicial
                 </label>
 
@@ -150,7 +160,7 @@
             </div>
 
             <div class="col-6 col-md-3">
-                <label for="EndDate" class="form-label fw-semibold">
+                <label asp-for="EndDate" class="form-label fw-semibold">
                     Data final
                 </label>
 

@@ -402,7 +402,7 @@
                         </a>
 
                         <a asp-area="Admin" asp-controller="Supplier" asp-action="Create" class="shortcut-card">
-                            <span class="shortcut-icon shortcut-green">
+                            <span class="shortcut-icon shortcut-purple">
                                 <svg-icon name="handshake_add" />
                             </span>
                             <span class="shortcut-category">FORNECEDORES</span>
@@ -412,7 +412,7 @@
                         </a>
 
                         <a asp-area="Admin" asp-controller="Supplier" asp-action="Index" class="shortcut-card">
-                            <span class="shortcut-icon shortcut-green">
+                            <span class="shortcut-icon shortcut-purple">
                                 <svg-icon name="person-lines-fill" />
                             </span>
                             <span class="shortcut-category">FORNECEDORES</span>
@@ -422,6 +422,25 @@
                         </a>
 
                     }
+                    <a asp-area="Admin" asp-controller="SupplierInvoice" asp-action="Create" class="shortcut-card">
+                        <span class="shortcut-icon shortcut-purple">
+                            <svg-icon name="invoice_add" />
+                        </span>
+                        <span class="shortcut-category">FORNECEDORES</span>
+                        <strong>Cadastrar Nota de Fornecedor</strong>
+                        <span>Adicione uma nova nota de fornecedor ao sistema.</span>
+                        <i class="bi bi-arrow-up-right shortcut-arrow"></i>
+                    </a>
+
+                    <a asp-area="Admin" asp-controller="SupplierInvoice" asp-action="Index" class="shortcut-card">
+                        <span class="shortcut-icon shortcut-purple">
+                            <svg-icon name="invoice_list" />
+                        </span>
+                        <span class="shortcut-category">FORNECEDORES</span>
+                        <strong>Lista de Notas de Fornecedor</strong>
+                        <span>Veja todas as notas de fornecedor cadastrados.</span>
+                        <i class="bi bi-arrow-up-right shortcut-arrow"></i>
+                    </a>
                 }
                 @if (isSuper)
                 {
