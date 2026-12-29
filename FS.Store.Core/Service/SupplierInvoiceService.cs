@@ -22,7 +22,7 @@ namespace FS.Store.Core.Service
         public async Task<Pagination<SupplierInvoice>> GetAllPagedAsync(int? currentPage
             , int? qttPerPage
             , long? supplierId
-            , string? invoiceNumber
+            , long? invoiceNumber
             , SupplierInvoiceStatusEnum? status
             , DateTime? startDate
             , DateTime? endDate
@@ -37,17 +37,22 @@ namespace FS.Store.Core.Service
                 && (f.OperationId == currentUserHelper.CurrentOperationId)
             , orderBy: orderBy, dynamicSorts: dynamicSorts);
 
-        public async Task<SupplierInvoice?> GetOldestOpenInvoiceAsync(long supplierId)
-            => await base.FirstOrDefaultAsync(filter: x
+        public async Task<IEnumerable<SupplierInvoice>?> GetOldestOpenInvoiceAsync(long supplierId)
+            => await base.GetAllAsync(filter: x
+                => x.Status != SupplierInvoiceStatusEnum.Paid
+                && x.OperationId == currentUserHelper.CurrentOperationId
+                && x.SupplierId == supplierId
+            , orderBy: q => q.OrderBy(d => d.Id));
+
+        public async Task<decimal> GetTotalOpenInvoicesAmountAsync(long supplierId)
+        {
+            var supplierInvoices = await GetAllAsync(filter: x
                 => x.Status != SupplierInvoiceStatusEnum.Paid
                 && x.OperationId == currentUserHelper.CurrentOperationId
                 && x.SupplierId == supplierId);
 
-        public async Task<decimal> GetTotalOpenInvoicesAmountAsync(long supplierId)
-            => await base.SumAsync(selector: x => x.Amount,
-                filter: x
-                => x.Status != SupplierInvoiceStatusEnum.Paid
-                && x.OperationId == currentUserHelper.CurrentOperationId
-                && x.SupplierId == supplierId);
+            return supplierInvoices?.Sum(s => s.RemainingAmount) ?? 0;
+
+        }
     }
 }

@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using FS.Store.Model.Enums;
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -16,8 +17,18 @@ namespace FS.Store.Model.Entity
         [Comment("Valor total pago ao fornecedor")]
         public decimal Amount { get; set; }
 
+        [Column("notes")]
+        [Comment("Observações")]
+        [StringLength(255)]
+        public string? Notes { get; set; }
+
+        [Column("payment_method")]
+        [Comment("Forma de Pagamento")]
+        public PaymentMethodEnum PaymentMethod { get; set; }
+
         [ForeignKey("supplier_id")]
         [Column("supplier_id")]
+        [Comment("ID do fornecedor")]
         public long SupplierId { get; set; }
         public virtual Supplier Supplier { get; set; } = null!;
 

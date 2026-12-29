@@ -15,7 +15,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227020301_CreateSupplierInvoicesPaymentsEntity";
+    public override string LastMigrationId => "20261228133712_CreateSupplierInvoicesPaymentsEntity";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1103,12 +1103,16 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("deleted")
                     .HasComment("registro deletado virtualmente");
 
-                b.Property<string>("InvoiceNumber")
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("varchar(50)")
+                b.Property<long?>("InvoiceNumber")
+                    .HasColumnType("bigint")
                     .HasColumnName("invoice_number")
                     .HasComment("Número da nota/pedido");
+
+                b.Property<string>("Notes")
+                    .HasMaxLength(255)
+                    .HasColumnType("varchar(255)")
+                    .HasColumnName("notes")
+                    .HasComment("Observações");
 
                 b.Property<Guid>("OperationId")
                     .HasColumnType("char(36)")
@@ -1122,7 +1126,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<long>("SupplierId")
                     .HasColumnType("bigint")
-                    .HasColumnName("supplier_id");
+                    .HasColumnName("supplier_id")
+                    .HasComment("ID do fornecedor");
 
                 b.Property<DateTime?>("UpdatedAt")
                     .ValueGeneratedOnAddOrUpdate()
@@ -1180,6 +1185,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("deleted")
                     .HasComment("registro deletado virtualmente");
 
+                b.Property<string>("Notes")
+                    .HasMaxLength(255)
+                    .HasColumnType("varchar(255)")
+                    .HasColumnName("notes")
+                    .HasComment("Observações");
+
                 b.Property<Guid>("OperationId")
                     .HasColumnType("char(36)")
                     .HasColumnName("operation_id")
@@ -1190,9 +1201,15 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("paid_at")
                     .HasComment("Data/Hora do pagamento");
 
+                b.Property<int>("PaymentMethod")
+                    .HasColumnType("int")
+                    .HasColumnName("payment_method")
+                    .HasComment("Forma de Pagamento");
+
                 b.Property<long>("SupplierId")
                     .HasColumnType("bigint")
-                    .HasColumnName("supplier_id");
+                    .HasColumnName("supplier_id")
+                    .HasComment("ID do fornecedor");
 
                 b.Property<DateTime?>("UpdatedAt")
                     .ValueGeneratedOnAddOrUpdate()
@@ -1242,11 +1259,13 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<long>("SupplierInvoiceId")
                     .HasColumnType("bigint")
-                    .HasColumnName("supplier_invoice_id");
+                    .HasColumnName("supplier_invoice_id")
+                    .HasComment("ID da nota do fornecedor");
 
                 b.Property<long>("SupplierPaymentId")
                     .HasColumnType("bigint")
-                    .HasColumnName("supplier_payment_id");
+                    .HasColumnName("supplier_payment_id")
+                    .HasComment("ID do pagamento do fornecedor");
 
                 b.Property<DateTime?>("UpdatedAt")
                     .ValueGeneratedOnAddOrUpdate()

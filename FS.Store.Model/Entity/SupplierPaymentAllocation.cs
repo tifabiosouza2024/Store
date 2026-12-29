@@ -12,11 +12,13 @@ namespace FS.Store.Model.Entity
 
         [ForeignKey("supplier_payment_id")]
         [Column("supplier_payment_id")]
+        [Comment("ID do pagamento do fornecedor")]
         public long SupplierPaymentId { get; set; }
         public virtual SupplierPayment SupplierPayment { get; set; } = null!;
 
         [ForeignKey("supplier_invoice_id")]
         [Column("supplier_invoice_id")]
+        [Comment("ID da nota do fornecedor")]
         public long SupplierInvoiceId { get; set; }
         public virtual SupplierInvoice SupplierInvoice { get; set; } = null!;
 

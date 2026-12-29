@@ -7,7 +7,7 @@ using MySql.EntityFrameworkCore.Metadata;
 namespace FS.Store.DAL.Migrations;
 
 /// <inheritdoc />
-public partial class _20261227020301_CreateSupplierInvoicesPaymentsEntity : Migration
+public partial class _20261228133712_CreateSupplierInvoicesPaymentsEntity : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -18,11 +18,12 @@ public partial class _20261227020301_CreateSupplierInvoicesPaymentsEntity : Migr
             {
                 id = table.Column<long>(type: "bigint", nullable: false)
                     .Annotation("MySQL:ValueGenerationStrategy", MySQLValueGenerationStrategy.IdentityColumn),
-                invoice_number = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: false, comment: "Número da nota/pedido"),
+                invoice_number = table.Column<long>(type: "bigint", nullable: true, comment: "Número da nota/pedido"),
                 date = table.Column<DateTime>(type: "datetime(0)", nullable: false, comment: "Data/Hora de emissão"),
                 amount = table.Column<decimal>(type: "decimal(18,2)", nullable: false, comment: "Valor total da nota"),
                 status = table.Column<int>(type: "int", nullable: false, comment: "Status da nota (1 - aberto, 2 - parcialmente pago, 3 - pago)"),
-                supplier_id = table.Column<long>(type: "bigint", nullable: false),
+                notes = table.Column<string>(type: "varchar(255)", maxLength: 255, nullable: true, comment: "Observações"),
+                supplier_id = table.Column<long>(type: "bigint", nullable: false, comment: "ID do fornecedor"),
                 changed_by_user_id = table.Column<Guid>(type: "char(36)", nullable: true, comment: "ID do Usuário que alterou o caixa"),
                 created_by_user_id = table.Column<Guid>(type: "char(36)", nullable: false, comment: "Usuário que criou a movimentação"),
                 operation_id = table.Column<Guid>(type: "char(36)", nullable: false, comment: "ID da Operação"),
@@ -67,7 +68,9 @@ public partial class _20261227020301_CreateSupplierInvoicesPaymentsEntity : Migr
                     .Annotation("MySQL:ValueGenerationStrategy", MySQLValueGenerationStrategy.IdentityColumn),
                 paid_at = table.Column<DateTime>(type: "datetime(0)", nullable: false, comment: "Data/Hora do pagamento"),
                 amount = table.Column<decimal>(type: "decimal(18,2)", nullable: false, comment: "Valor total pago ao fornecedor"),
-                supplier_id = table.Column<long>(type: "bigint", nullable: false),
+                notes = table.Column<string>(type: "varchar(255)", maxLength: 255, nullable: true, comment: "Observações"),
+                payment_method = table.Column<int>(type: "int", nullable: false, comment: "Forma de Pagamento"),
+                supplier_id = table.Column<long>(type: "bigint", nullable: false, comment: "ID do fornecedor"),
                 changed_by_user_id = table.Column<Guid>(type: "char(36)", nullable: true, comment: "ID do Usuário que alterou o caixa"),
                 created_by_user_id = table.Column<Guid>(type: "char(36)", nullable: false, comment: "Usuário que criou a movimentação"),
                 operation_id = table.Column<Guid>(type: "char(36)", nullable: false, comment: "ID da Operação"),
@@ -111,8 +114,8 @@ public partial class _20261227020301_CreateSupplierInvoicesPaymentsEntity : Migr
                 id = table.Column<long>(type: "bigint", nullable: false)
                     .Annotation("MySQL:ValueGenerationStrategy", MySQLValueGenerationStrategy.IdentityColumn),
                 amount = table.Column<decimal>(type: "decimal(18,2)", nullable: false, comment: "Valor do pagamento"),
-                supplier_payment_id = table.Column<long>(type: "bigint", nullable: false),
-                supplier_invoice_id = table.Column<long>(type: "bigint", nullable: false),
+                supplier_payment_id = table.Column<long>(type: "bigint", nullable: false, comment: "ID do pagamento do fornecedor"),
+                supplier_invoice_id = table.Column<long>(type: "bigint", nullable: false, comment: "ID da nota do fornecedor"),
                 created_at = table.Column<DateTime>(type: "datetime(0)", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP", comment: "Data de criação do registro"),
                 updated_at = table.Column<DateTime>(type: "datetime(0)", nullable: true, defaultValueSql: "CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP", comment: "Data de atualização do registro"),
                 deleted = table.Column<bool>(type: "tinyint(1)", nullable: false, defaultValue: false, comment: "registro deletado virtualmente")

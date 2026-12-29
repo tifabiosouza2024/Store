@@ -4,10 +4,10 @@
     ViewData["Title"] = "Início";
 
     bool isSuper = User.IsSuper();
-    var operationRoles = Model.OperationRoles.ToList();
+    var operationRoles = Model.OperationRoles?.ToList() ?? [];
     var hasOperation = User.GetOperationId() is Guid operationId && operationId != Guid.Empty;
     var hasCashSession = Model.CashSessionId != null;
-    var currentOperation = operationRoles.FirstOrDefault(x => x.OperationId == Model.OperationId);
+    var currentOperation = operationRoles?.FirstOrDefault(x => x.OperationId == Model.OperationId);
 }
 
 @section Styles {

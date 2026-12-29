@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace FS.Store.DAL.Migrations;
 
 [DbContext(typeof(AppDbContext))]
-[Migration("20261227020301_CreateSupplierInvoicesPaymentsEntity")]
-partial class _20261227020301_CreateSupplierInvoicesPaymentsEntity
+[Migration("20261228133712_CreateSupplierInvoicesPaymentsEntity")]
+partial class _20261228133712_CreateSupplierInvoicesPaymentsEntity
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1101,12 +1101,16 @@ partial class _20261227020301_CreateSupplierInvoicesPaymentsEntity
                     .HasColumnName("deleted")
                     .HasComment("registro deletado virtualmente");
 
-                b.Property<string>("InvoiceNumber")
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("varchar(50)")
+                b.Property<long?>("InvoiceNumber")
+                    .HasColumnType("bigint")
                     .HasColumnName("invoice_number")
                     .HasComment("Número da nota/pedido");
+
+                b.Property<string>("Notes")
+                    .HasMaxLength(255)
+                    .HasColumnType("varchar(255)")
+                    .HasColumnName("notes")
+                    .HasComment("Observações");
 
                 b.Property<Guid>("OperationId")
                     .HasColumnType("char(36)")
@@ -1120,7 +1124,8 @@ partial class _20261227020301_CreateSupplierInvoicesPaymentsEntity
 
                 b.Property<long>("SupplierId")
                     .HasColumnType("bigint")
-                    .HasColumnName("supplier_id");
+                    .HasColumnName("supplier_id")
+                    .HasComment("ID do fornecedor");
 
                 b.Property<DateTime?>("UpdatedAt")
                     .ValueGeneratedOnAddOrUpdate()
@@ -1178,6 +1183,12 @@ partial class _20261227020301_CreateSupplierInvoicesPaymentsEntity
                     .HasColumnName("deleted")
                     .HasComment("registro deletado virtualmente");
 
+                b.Property<string>("Notes")
+                    .HasMaxLength(255)
+                    .HasColumnType("varchar(255)")
+                    .HasColumnName("notes")
+                    .HasComment("Observações");
+
                 b.Property<Guid>("OperationId")
                     .HasColumnType("char(36)")
                     .HasColumnName("operation_id")
@@ -1188,9 +1199,15 @@ partial class _20261227020301_CreateSupplierInvoicesPaymentsEntity
                     .HasColumnName("paid_at")
                     .HasComment("Data/Hora do pagamento");
 
+                b.Property<int>("PaymentMethod")
+                    .HasColumnType("int")
+                    .HasColumnName("payment_method")
+                    .HasComment("Forma de Pagamento");
+
                 b.Property<long>("SupplierId")
                     .HasColumnType("bigint")
-                    .HasColumnName("supplier_id");
+                    .HasColumnName("supplier_id")
+                    .HasComment("ID do fornecedor");
 
                 b.Property<DateTime?>("UpdatedAt")
                     .ValueGeneratedOnAddOrUpdate()
@@ -1240,11 +1257,13 @@ partial class _20261227020301_CreateSupplierInvoicesPaymentsEntity
 
                 b.Property<long>("SupplierInvoiceId")
                     .HasColumnType("bigint")
-                    .HasColumnName("supplier_invoice_id");
+                    .HasColumnName("supplier_invoice_id")
+                    .HasComment("ID da nota do fornecedor");
 
                 b.Property<long>("SupplierPaymentId")
                     .HasColumnType("bigint")
-                    .HasColumnName("supplier_payment_id");
+                    .HasColumnName("supplier_payment_id")
+                    .HasComment("ID do pagamento do fornecedor");
 
                 b.Property<DateTime?>("UpdatedAt")
                     .ValueGeneratedOnAddOrUpdate()

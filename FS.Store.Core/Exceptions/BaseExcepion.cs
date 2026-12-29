@@ -22,7 +22,7 @@ namespace FS.Store.Core.Exceptions
                 throw new InvalidOperationException(message);
         }
 
-        public static void ThrowIf(bool condition, string message)
+        public static void ThrowIf([NotNullWhen(true)] bool condition, string message)
         {
             if (condition)
                 throw new InvalidOperationException(message);

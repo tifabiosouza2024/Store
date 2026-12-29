@@ -9,9 +9,8 @@ namespace FS.Store.Model.Entity
     public class SupplierInvoice : BaseEntity<long>
     {
         [Column("invoice_number")]
-        [StringLength(50)]
         [Comment("Número da nota/pedido")]
-        public string InvoiceNumber { get; set; } = null!;
+        public long? InvoiceNumber { get; set; }
 
         [Column("date", TypeName = "datetime(0)")]
         [Comment("Data/Hora de emissão")]
@@ -26,8 +25,14 @@ namespace FS.Store.Model.Entity
         [Comment("Status da nota (1 - aberto, 2 - parcialmente pago, 3 - pago)")]
         public SupplierInvoiceStatusEnum Status { get; set; }
 
+        [Column("notes")]
+        [Comment("Observações")]
+        [StringLength(255)]
+        public string? Notes { get; set; }
+
         [ForeignKey("supplier_id")]
         [Column("supplier_id")]
+        [Comment("ID do fornecedor")]
         public long SupplierId { get; set; }
         public virtual Supplier Supplier { get; set; } = null!;
 
@@ -50,5 +55,7 @@ namespace FS.Store.Model.Entity
         public virtual Operation? Operation { get; set; }
 
         public virtual ICollection<SupplierPaymentAllocation>? PaymentAllocations { get; set; }
+
+        public decimal RemainingAmount => Amount - PaymentAllocations?.Sum(s => s.Amount) ?? 0;
     }
 }

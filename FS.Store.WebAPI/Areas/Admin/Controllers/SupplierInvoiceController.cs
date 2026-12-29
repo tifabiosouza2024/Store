@@ -21,11 +21,11 @@ namespace FS.Store.WebAPI.Areas.Admin.Controllers
         {
             var sorts = this.GetSorting();
             DatePeriodHelper.Adjust(ref startDate, ref endDate, ref period);
-
+            long? invoiceNumber = long.TryParse(search, out long parsed) ? parsed : null;
             var supplierInvoices = await supplierInvoiceService.GetAllPagedAsync(currentPage: page
                 , qttPerPage: qttPerPage
                 , supplierId: supplierId
-                , invoiceNumber: search
+                , invoiceNumber: invoiceNumber
                 , status: status
                 , startDate: startDate
                 , endDate: endDate

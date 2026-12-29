@@ -135,6 +135,7 @@
                                 </th>
                                 <th table-header-ordered field="Date" header-text="Data de Emissão"></th>
                                 <th table-header-ordered field="Amount" header-text="Valor" is-number="true" classes="text-end"></th>
+                                <th class="text-end">Valor Restante</th>
                                 <th table-header-ordered field="Status" header-text="Status"></th>
                                 @if (User.IsManagerOrGreater())
                                 {
@@ -167,6 +168,9 @@
                                     </td>
                                     <td class="text-end">
                                         @invoice.Amount.ToString("C2")
+                                    </td>
+                                    <td class="text-end">
+                                        @invoice.RemainingAmount.ToString("C2")
                                     </td>
                                     <td>
                                         <span class="badge @statusClass">

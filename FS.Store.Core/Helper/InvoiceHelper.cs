@@ -1,41 +1,60 @@
 ﻿using FS.Store.Core.Exceptions;
 using FS.Store.Core.Interfaces;
+using FS.Store.Model.Dtos.SupplierPayment;
 using FS.Store.Model.Entity;
 
 namespace FS.Store.Core.Helper
 {
     public class InvoiceHelper(ISupplierInvoiceService supplierInvoiceService
         , ISupplierPaymentService supplierPaymentService
-        , ISupplierPaymentAllocationService supplierPaymentAllocationService)
+        , CurrentUserHelper currentUserHelper)
     {
 
-        public async Task PayAnInvoice(SupplierPayment payment)
+        public async Task PayAnInvoice(RegisterSuplierPaymentDto paymentDto)
         {
-            // verifica se existe saldo devedor e se o valor do pagamento é menor ou igual ao saldo devedor
-            decimal totalOpenInvoicesAmount = await supplierInvoiceService.GetTotalOpenInvoicesAmountAsync(payment.SupplierId);
-            ServiceException.ThrowIf(totalOpenInvoicesAmount < payment.Amount, "O valor do pagamento é maior que o total de notas em aberto");
+            decimal totalOpenInvoicesAmount = await supplierInvoiceService.GetTotalOpenInvoicesAmountAsync(paymentDto.SupplierId);
+            ServiceException.ThrowIf(totalOpenInvoicesAmount < paymentDto.Amount, "O valor do pagamento é maior que o total de notas em aberto");
 
-            // salva o payment. O payment deverá salvar o valor total a ser pago
-            decimal remainingAmountToPay = payment.Amount;
-            while (remainingAmountToPay > 0)
+            var payment = new SupplierPayment
             {
-                // verifica se existe nota aberta para realizar o pagamento
-                SupplierInvoice? invoice = await supplierInvoiceService.GetOldestOpenInvoiceAsync(payment.SupplierId);
-                ServiceException.ThrowIfNull(invoice, "Não há notas pendentes para abater o pagamento");
-                // cria o allocation para abater o valor do pagamento nas notas pendentes.
+                SupplierId = paymentDto.SupplierId,
+                Amount = paymentDto.Amount,
+                CreatedByUserId = currentUserHelper.UserId,
+                Notes = paymentDto.Notes,
+                OperationId = currentUserHelper.CurrentOperationId,
+                PaidAt = paymentDto.Date,
+                PaymentMethod = paymentDto.PaymentMethod,
+                Allocations = []
+            };
+
+            decimal remainingPaymentAmountToPay = paymentDto.Amount;
+            IEnumerable<SupplierInvoice>? invoices = await supplierInvoiceService.GetOldestOpenInvoiceAsync(paymentDto.SupplierId);
+            ServiceException.ThrowIfNull(invoices, "Não há notas pendentes para abater o pagamento");
+            int x = 0;
+            while (remainingPaymentAmountToPay > 0)
+            {
+                var invoice = invoices?.ElementAt(x);
+                ServiceException.ThrowIfNull(invoice, "Nota não encontrada para abater o pagamento");
                 SupplierPaymentAllocation allocation = new()
                 {
-                    SupplierInvoiceId = invoice.Id,
-                    // aqui deverá ser feito o cálculo para abater o valor restante ou pendente.
-                    Amount = payment.Amount,
-                    SupplierPaymentId = payment.Id
+                    SupplierInvoiceId = invoice.Id
                 };
 
-                // salva o allocation
-                await supplierPaymentAllocationService.AddOrUpdateAsync(allocation);
-                remainingAmountToPay -= allocation.Amount;
+                if (remainingPaymentAmountToPay >= invoice.RemainingAmount)
+                {
+                    allocation.Amount = invoice.RemainingAmount;
+                    invoice.Status = Model.Enums.SupplierInvoiceStatusEnum.Paid;
+                }
+                else
+                {
+                    allocation.Amount = remainingPaymentAmountToPay;
+                    invoice.Status = Model.Enums.SupplierInvoiceStatusEnum.PartiallyPaid;
+                }
+
+                remainingPaymentAmountToPay -= allocation.Amount;
+                payment.Allocations.Add(allocation);
+                x++;
             }
-            // salva o payment
             await supplierPaymentService.AddOrUpdateAsync(payment);
 
         }

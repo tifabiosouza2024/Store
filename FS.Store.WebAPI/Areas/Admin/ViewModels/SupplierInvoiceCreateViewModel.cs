@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 
 namespace FS.Store.WebAPI.Areas.Admin.ViewModels
@@ -11,8 +12,11 @@ namespace FS.Store.WebAPI.Areas.Admin.ViewModels
 
         [Display(Name = "Número da nota/pedido")]
         [Required(ErrorMessage = "Informe o número da nota/pedido.")]
-        [StringLength(50, ErrorMessage = "O número deve ter no máximo 50 caracteres.")]
-        public string InvoiceNumber { get; set; } = null!;
+        public long? InvoiceNumber { get; set; } = null!;
+
+        [DisplayName("Observações")]
+        [StringLength(255)]
+        public string? Notes { get; set; }
 
         [Display(Name = "Data de emissão")]
         [Required(ErrorMessage = "Informe a data de emissão.")]
