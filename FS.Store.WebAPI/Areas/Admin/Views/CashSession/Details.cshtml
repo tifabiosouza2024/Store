@@ -21,10 +21,6 @@
         _ => "bg-light text-dark"
     };
 
-    var closingBalance = Model.CashClosing == null
-        ? (decimal?)null
-        : Model.CashClosing.ClosingTotalSales - Model.OpeningAmount;
-
     var terminalCreditTotal = Model.CashClosingTerminals.Sum(x => x.CreditAmount);
     var terminalDebitTotal = Model.CashClosingTerminals.Sum(x => x.DebitAmount);
     var terminalPixTotal = Model.CashClosingTerminals.Sum(x => x.PixAmount);
@@ -64,88 +60,9 @@
     string MovementBadgeClass(CashMovementTypeEnum type) => type.ToString() switch
     {
         "CashInflows" or "Supply" => "bg-success-subtle text-success",
-        "Withdrawal" => "bg-danger-subtle text-danger",
-        "Expense" => "bg-danger-subtle text-danger",
+        "Withdrawal" or "Expense" => "bg-danger-subtle text-danger",
         _ => "bg-secondary-subtle text-secondary"
     };
-}
-
-@section Styles {
-    <style>
-        .cash-history-card {
-            background: #F1F4FA;
-            border: 1px solid #e2e7f0;
-            border-radius: 10px;
-            padding: 16px;
-        }
-
-        .cash-history-info {
-            background: #fff;
-            border: 1px solid #e9edf4;
-            border-radius: 8px;
-            padding: 10px 12px;
-            height: 100%;
-        }
-
-        .info-label {
-            color: #6c757d;
-            font-size: .75rem;
-            margin-bottom: 3px;
-        }
-
-        .terminal-total-card {
-            background: #eaf2ff;
-            border: 1px solid #c5d8f5;
-            border-radius: 10px;
-            padding: 16px;
-        }
-
-        .terminal-total-info {
-            background: rgba(255, 255, 255, .75);
-            border: 1px solid #d7e4f7;
-            border-radius: 8px;
-            padding: 10px 12px;
-            height: 100%;
-        }
-
-        .movement-summary-card {
-            border: 1px solid #e9edf4;
-            border-radius: 10px;
-            padding: 14px 16px;
-            height: 100%;
-            background: #fff;
-        }
-
-        .movement-summary-icon {
-            width: 36px;
-            height: 36px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 9px;
-            font-size: 1.1rem;
-        }
-
-        #reopenCashModal .modal-content {
-            border-radius: 12px;
-        }
-
-        #reopenCashModal .modal-header {
-            border-bottom: 1px solid #eee;
-        }
-
-        #reopenCashModal .modal-footer {
-            border-top: 1px solid #eee;
-        }
-
-        #reopenCashModal .alert {
-            border-radius: 8px;
-        }
-
-        #confirmReopenBtn {
-            min-width: 190px;
-        }
-    </style>
 }
 
 <div class="container-fluid">
@@ -179,130 +96,132 @@
     <!-- Resumo financeiro -->
     <div class="row g-3 mb-4">
 
-        <div class="row g-3 mb-1">
-            <div class="col-12 col-sm-6 col-xl-3">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <div class="text-muted small mb-2">
-                            <i class="bi bi-wallet2 me-1"></i> Valor de abertura
-                        </div>
-                        <h4 class="mb-0">
-                            @Model.OpeningAmount.ToString("C2")
-                        </h4>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small mb-2">
+                        <i class="bi bi-wallet2 me-1"></i> Valor de abertura
                     </div>
-                </div>
-            </div>
-            <div class="col-12 col-sm-6 col-xl-3">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <div class="text-muted small mb-2">
-                            <i class="bi bi-wallet2 me-1"></i> Valor de Fechamento
-                        </div>
-                        <h4 class="mb-0">
-                            @Model.CashClosing?.CashAmount.ToString("C2")
-                        </h4>
-                    </div>
-                </div>
-            </div>
-            <div class="col-12 col-sm-6 col-xl-3">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <div class="text-muted small mb-2">
-                            <i class="bi bi-cart-check me-1"></i> Total vendido
-                        </div>
-                        <h4 class="mb-0 text-success">
-                            @Model.TotalSales.ToString("C2")
-                        </h4>
-                    </div>
+                    <h4 class="mb-0">
+                        @Model.OpeningAmount.ToString("C2")
+                    </h4>
                 </div>
             </div>
         </div>
-        <div class="row g-3 mb-1">
-            <div class="col-12 col-sm-6 col-xl-3">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <div class="text-muted small mb-2">
-                            <i class="bi bi-cart-check me-1"></i> Total vendido em dinheiro
-                        </div>
-                        <h4 class="mb-0 text-success">
-                            @Model.CashClosing?.TotalSaleByCash.ToString("C2")
-                        </h4>
-                    </div>
-                </div>
-            </div>
-            <div class="col-12 col-sm-6 col-xl-3">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <div class="text-muted small mb-2">
-                            <i class="bi bi-cart-check me-1"></i> Total vendido em Débito
-                        </div>
-                        <h4 class="mb-0 text-success">
-                            @Model.CashClosing?.TotalDebit.ToString("C2")
-                        </h4>
-                    </div>
-                </div>
-            </div>
-            <div class="col-12 col-sm-6 col-xl-3">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <div class="text-muted small mb-2">
-                            <i class="bi bi-cart-check me-1"></i> Total vendido em Crédito
-                        </div>
-                        <h4 class="mb-0 text-success">
-                            @Model.CashClosing?.TotalCredit.ToString("C2")
-                        </h4>
-                    </div>
-                </div>
-            </div>
-            <div class="col-12 col-sm-6 col-xl-3">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <div class="text-muted small mb-2">
-                            <i class="bi bi-cart-check me-1"></i> Total vendido em Pix
-                        </div>
-                        <h4 class="mb-0 text-success">
-                            @Model.CashClosing?.TotalPix.ToString("C2")
-                        </h4>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="row g-3 mb-1">
-            <div class="col-12 col-sm-6 col-xl-3">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <div class="text-muted small mb-2">
-                            <i class="bi bi-arrow-down-circle me-1"></i> Suprimentos
-                        </div>
-                        <h4 class="mb-0 text-success">
-                            @Model.CashMovements.Where(c => c.CashMovementType == CashMovementTypeEnum.CashInflows).Sum(c => c.Amount).ToString("C2")
-                        </h4>
-                    </div>
-                </div>
-            </div>
 
-            <div class="col-12 col-sm-6 col-xl-3">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <div class="text-muted small mb-2">
-                            <i class="bi bi-arrow-up-circle me-1"></i> Sangrias
-                        </div>
-                        <h4 class="mb-0 text-danger">
-                            @Model.CashMovements.Where(c => c.CashMovementType == CashMovementTypeEnum.Withdrawal).Sum(c => c.Amount).ToString("C2")
-                        </h4>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small mb-2">
+                        <i class="bi bi-wallet2 me-1"></i> Valor de fechamento
                     </div>
+                    <h4 class="mb-0">
+                        @Model.CashClosing?.CashAmount.ToString("C2")
+                    </h4>
                 </div>
             </div>
-            <div class="col-12 col-sm-6 col-xl-3">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <div class="text-muted small mb-2">
-                            <i class="bi bi-arrow-up-circle me-1"></i> Despesas
-                        </div>
-                        <h4 class="mb-0 text-danger">
-                            @Model.CashMovements.Where(c => c.CashMovementType == CashMovementTypeEnum.Expense).Sum(c => c.Amount).ToString("C2")
-                        </h4>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small mb-2">
+                        <i class="bi bi-cart-check me-1"></i> Total vendido
                     </div>
+                    <h4 class="mb-0 text-success">
+                        @Model.TotalSales.ToString("C2")
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small mb-2">
+                        <i class="bi bi-cash me-1"></i> Vendas em dinheiro
+                    </div>
+                    <h4 class="mb-0 text-success">
+                        @Model.CashClosing?.TotalSaleByCash.ToString("C2")
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small mb-2">
+                        <i class="bi bi-credit-card me-1"></i> Vendas em débito
+                    </div>
+                    <h4 class="mb-0 text-success">
+                        @Model.CashClosing?.TotalDebit.ToString("C2")
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small mb-2">
+                        <i class="bi bi-credit-card-2-front me-1"></i> Vendas em crédito
+                    </div>
+                    <h4 class="mb-0 text-success">
+                        @Model.CashClosing?.TotalCredit.ToString("C2")
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small mb-2">
+                        <i class="bi bi-qr-code me-1"></i> Vendas em Pix
+                    </div>
+                    <h4 class="mb-0 text-success">
+                        @Model.CashClosing?.TotalPix.ToString("C2")
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small mb-2">
+                        <i class="bi bi-arrow-down-circle me-1"></i> Suprimentos
+                    </div>
+                    <h4 class="mb-0 text-success">
+                        @supplyTotal.ToString("C2")
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small mb-2">
+                        <i class="bi bi-arrow-up-circle me-1"></i> Sangrias
+                    </div>
+                    <h4 class="mb-0 text-danger">
+                        @withdrawalTotal.ToString("C2")
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small mb-2">
+                        <i class="bi bi-receipt me-1"></i> Despesas
+                    </div>
+                    <h4 class="mb-0 text-danger">
+                        @expenseTotal.ToString("C2")
+                    </h4>
                 </div>
             </div>
         </div>
@@ -362,7 +281,7 @@
     <!-- Fechamentos das maquininhas -->
     <div class="card border-0 shadow-sm mb-4">
 
-        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center mb-3">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
             <h6 class="mb-0">
                 <i class="bi bi-credit-card me-2"></i> Fechamento das maquininhas
             </h6>
@@ -455,123 +374,134 @@
             </div>
 
             <!-- Mobile -->
-            <div class="d-md-none d-flex flex-column gap-3">
+            <div class="d-md-none p-3">
+                <div class="d-flex flex-column gap-3">
 
-                @foreach (var terminal in Model.CashClosingTerminals)
-                {
-                    var terminalTotal = terminal.CreditAmount + terminal.DebitAmount + terminal.PixAmount;
+                    @foreach (var terminal in Model.CashClosingTerminals)
+                    {
+                        var terminalTotal = terminal.CreditAmount + terminal.DebitAmount + terminal.PixAmount;
 
-                    <div class="cash-history-card">
+                        <div class="border rounded p-3">
+
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <div class="bg-primary bg-opacity-10 rounded-3 p-2 text-primary">
+                                    <i class="bi bi-credit-card fs-5"></i>
+                                </div>
+
+                                <div>
+                                    <div class="fw-bold">
+                                        @terminal.PaymentTerminal?.Name
+                                    </div>
+                                    <small class="text-muted">
+                                        @(terminal.ClosedAt?.ToString("dd/MM/yyyy HH:mm") ?? "Não informado")
+                                    </small>
+                                </div>
+                            </div>
+
+                            <div class="bg-light border rounded p-2 mb-3">
+                                <div class="text-muted small">Responsável</div>
+                                <div class="fw-semibold">
+                                    @(terminal.CreatedByUser?.Name ?? "—")
+                                </div>
+                            </div>
+
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <div class="bg-light border rounded p-2 h-100">
+                                        <div class="text-muted small">Débito</div>
+                                        <div class="fw-semibold">
+                                            @terminal.DebitAmount.ToString("C2")
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-6">
+                                    <div class="bg-light border rounded p-2 h-100">
+                                        <div class="text-muted small">Crédito</div>
+                                        <div class="fw-semibold">
+                                            @terminal.CreditAmount.ToString("C2")
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-6">
+                                    <div class="bg-light border rounded p-2 h-100">
+                                        <div class="text-muted small">Pix</div>
+                                        <div class="fw-semibold">
+                                            @terminal.PixAmount.ToString("C2")
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-6">
+                                    <div class="bg-primary bg-opacity-10 border border-primary border-opacity-25 rounded p-2 h-100">
+                                        <div class="text-muted small">Total</div>
+                                        <div class="fw-bold text-primary">
+                                            @terminalTotal.ToString("C2")
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    }
+
+                    <!-- Total geral dos terminais -->
+                    <div class="bg-primary bg-opacity-10 border border-primary border-opacity-25 rounded p-3">
 
                         <div class="d-flex align-items-center gap-2 mb-3">
                             <div class="bg-white rounded-3 p-2 text-primary">
-                                <i class="bi bi-credit-card fs-5"></i>
+                                <i class="bi bi-calculator fs-5"></i>
                             </div>
-
                             <div>
-                                <div class="fw-bold">
-                                    @terminal.PaymentTerminal?.Name
-                                </div>
-                                <small class="text-muted">
-                                    @(terminal.ClosedAt?.ToString("dd/MM/yyyy HH:mm") ?? "Não informado")
-                                </small>
+                                <div class="fw-bold">Total de todos os terminais</div>
+                                <small class="text-muted">Resumo dos valores recebidos</small>
                             </div>
                         </div>
 
-                        <div class="cash-history-info mb-3">
-                            <div class="info-label">Responsável</div>
-                            <div class="fw-semibold">
-                                @(terminal.CreatedByUser?.Name ?? "—")
-                            </div>
-                        </div>
-
-                        <div class="row g-2">
-                            <div class="col-6">
-                                <div class="cash-history-info">
-                                    <div class="info-label">Débito</div>
-                                    <div class="fw-semibold">
-                                        @terminal.DebitAmount.ToString("C2")
+                        <div class="row g-2 mb-3">
+                            <div class="col-4">
+                                <div class="bg-white rounded p-2 h-100">
+                                    <div class="text-muted small">Crédito</div>
+                                    <div class="fw-semibold small">
+                                        @terminalCreditTotal.ToString("C2")
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="col-6">
-                                <div class="cash-history-info">
-                                    <div class="info-label">Crédito</div>
-                                    <div class="fw-semibold">
-                                        @terminal.CreditAmount.ToString("C2")
+                            <div class="col-4">
+                                <div class="bg-white rounded p-2 h-100">
+                                    <div class="text-muted small">Débito</div>
+                                    <div class="fw-semibold small">
+                                        @terminalDebitTotal.ToString("C2")
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="col-6">
-                                <div class="cash-history-info">
-                                    <div class="info-label">Pix</div>
-                                    <div class="fw-semibold">
-                                        @terminal.PixAmount.ToString("C2")
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-6">
-                                <div class="cash-history-info">
-                                    <div class="info-label">Total</div>
-                                    <div class="fw-bold text-primary">
-                                        @terminalTotal.ToString("C2")
+                            <div class="col-4">
+                                <div class="bg-white rounded p-2 h-100">
+                                    <div class="text-muted small">Pix</div>
+                                    <div class="fw-semibold small">
+                                        @terminalPixTotal.ToString("C2")
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                    </div>
-                }
-
-                <!-- Total geral dos terminais -->
-                <div class="terminal-total-card">
-                    <div class="d-flex align-items-center gap-2 mb-3">
-                        <div class="bg-white rounded-3 p-2 text-primary">
-                            <i class="bi bi-calculator fs-5"></i>
-                        </div>
-                        <div>
-                            <div class="fw-bold">Total de todos os terminais</div>
-                            <small class="text-muted">Resumo dos valores recebidos</small>
-                        </div>
-                    </div>
-
-                    <div class="row g-2 mb-3">
-                        <div class="col-4">
-                            <div class="terminal-total-info">
-                                <div class="info-label">Crédito</div>
-                                <div class="fw-semibold small">@terminalCreditTotal.ToString("C2")</div>
-                            </div>
+                        <div class="border-top border-primary border-opacity-25 pt-3 d-flex justify-content-between align-items-center gap-2">
+                            <span class="fw-semibold">Total geral</span>
+                            <span class="fw-bold fs-4 text-primary">
+                                @terminalGrandTotal.ToString("C2")
+                            </span>
                         </div>
 
-                        <div class="col-4">
-                            <div class="terminal-total-info">
-                                <div class="info-label">Débito</div>
-                                <div class="fw-semibold small">@terminalDebitTotal.ToString("C2")</div>
-                            </div>
-                        </div>
-
-                        <div class="col-4">
-                            <div class="terminal-total-info">
-                                <div class="info-label">Pix</div>
-                                <div class="fw-semibold small">@terminalPixTotal.ToString("C2")</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="border-top pt-3 d-flex justify-content-between align-items-center gap-2">
-                        <span class="fw-semibold">Total geral</span>
-                        <span class="fw-bold fs-4 text-primary">@terminalGrandTotal.ToString("C2")</span>
                     </div>
                 </div>
-
             </div>
         }
         else
         {
-            <div class="text-center py-4 bg-light rounded">
+            <div class="text-center py-4">
                 <i class="bi bi-credit-card fs-3 text-muted"></i>
                 <p class="text-muted mt-2 mb-0">
                     Nenhum fechamento de terminal registrado.
@@ -601,9 +531,9 @@
             <div class="row g-3 mb-4">
 
                 <div class="col-12 col-sm-4">
-                    <div class="movement-summary-card">
+                    <div class="border rounded p-3 h-100">
                         <div class="d-flex align-items-center gap-2 mb-2">
-                            <div class="movement-summary-icon bg-success-subtle text-success">
+                            <div class="bg-success-subtle text-success rounded-3 p-2">
                                 <i class="bi bi-arrow-down-circle"></i>
                             </div>
                             <span class="text-muted small fw-semibold">Suprimentos</span>
@@ -618,9 +548,9 @@
                 </div>
 
                 <div class="col-12 col-sm-4">
-                    <div class="movement-summary-card">
+                    <div class="border rounded p-3 h-100">
                         <div class="d-flex align-items-center gap-2 mb-2">
-                            <div class="movement-summary-icon bg-danger-subtle text-danger">
+                            <div class="bg-danger-subtle text-danger rounded-3 p-2">
                                 <i class="bi bi-arrow-up-circle"></i>
                             </div>
                             <span class="text-muted small fw-semibold">Sangrias</span>
@@ -635,9 +565,9 @@
                 </div>
 
                 <div class="col-12 col-sm-4">
-                    <div class="movement-summary-card">
+                    <div class="border rounded p-3 h-100">
                         <div class="d-flex align-items-center gap-2 mb-2">
-                            <div class="movement-summary-icon bg-warning-subtle text-warning-emphasis">
+                            <div class="bg-warning-subtle text-warning-emphasis rounded-3 p-2">
                                 <i class="bi bi-receipt"></i>
                             </div>
                             <span class="text-muted small fw-semibold">Despesas</span>
@@ -688,7 +618,7 @@
                                     </td>
 
                                     <td>
-                                        @movement.CreatedByUser?.Name
+                                        @(movement.CreatedByUser?.Name ?? "—")
                                     </td>
 
                                     <td class="text-end pe-3 fw-semibold text-nowrap">
@@ -705,7 +635,7 @@
                 <div class="d-md-none d-flex flex-column gap-3">
                     @foreach (var movement in Model.CashMovements.OrderByDescending(x => x.OccurredAt))
                     {
-                        <div class="cash-history-card">
+                        <div class="border rounded p-3">
 
                             <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
                                 <div>
@@ -722,8 +652,8 @@
                                 </span>
                             </div>
 
-                            <div class="cash-history-info mb-3">
-                                <div class="info-label">Descrição</div>
+                            <div class="bg-light border rounded p-2 mb-3">
+                                <div class="text-muted small">Descrição</div>
                                 <div class="fw-semibold">
                                     @(string.IsNullOrWhiteSpace(movement.Description) ? "—" : movement.Description)
                                 </div>
@@ -731,14 +661,14 @@
 
                             <div class="d-flex justify-content-between align-items-center gap-2">
                                 <div>
-                                    <div class="info-label">Responsável</div>
+                                    <div class="text-muted small">Responsável</div>
                                     <div class="small fw-semibold">
                                         @(movement.CreatedByUser?.Name ?? "—")
                                     </div>
                                 </div>
 
                                 <div class="text-end">
-                                    <div class="info-label">Valor</div>
+                                    <div class="text-muted small">Valor</div>
                                     <div class="fw-bold fs-5 @MovementClass(movement.CashMovementType)">
                                         @movement.Amount.ToString("C2")
                                     </div>
@@ -767,6 +697,7 @@
         <div class="modal fade" id="reopenCashModal" tabindex="-1" aria-labelledby="reopenCashModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content border-0 shadow">
+
                     <div class="modal-header">
                         <h5 class="modal-title" id="reopenCashModalLabel">
                             <i class="bi bi-unlock me-2 text-warning"></i>
@@ -797,12 +728,13 @@
 
                         <form asp-action="Reopen" asp-controller="CashSession" method="post" id="reopenCashForm">
                             <input type="hidden" name="id" value="@Model.Id" />
-                            <button type="submit" class="btn btn-warning" id="confirmReopenBtn">
+                            <button type="submit" class="btn btn-warning">
                                 <i class="bi bi-unlock me-1"></i>
                                 Confirmar reabertura
                             </button>
                         </form>
                     </div>
+
                 </div>
             </div>
         </div>

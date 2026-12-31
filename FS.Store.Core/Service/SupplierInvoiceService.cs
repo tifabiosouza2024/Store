@@ -31,7 +31,7 @@ namespace FS.Store.Core.Service
             => await base.GetAllPagedAsync(currentPage: currentPage, qttPerPage: qttPerPage, filter: f
                 => (supplierId == null || f.SupplierId == supplierId)
                 && (invoiceNumber == null || f.InvoiceNumber == invoiceNumber)
-                && (status == null || f.Status == status)
+                && (status == null || (status == SupplierInvoiceStatusEnum.Owe ? f.Status != SupplierInvoiceStatusEnum.Paid : f.Status == status))
                 && (startDate == null || f.Date.Date >= startDate.Value.Date)
                 && (endDate == null || f.Date.Date <= endDate.Value.Date)
                 && (f.OperationId == currentUserHelper.CurrentOperationId)
@@ -44,12 +44,12 @@ namespace FS.Store.Core.Service
                 && x.SupplierId == supplierId
             , orderBy: q => q.OrderBy(d => d.Id));
 
-        public async Task<decimal> GetTotalOpenInvoicesAmountAsync(long supplierId)
+        public async Task<decimal> GetTotalOpenInvoicesAmountAsync(long? supplierId)
         {
             var supplierInvoices = await GetAllAsync(filter: x
                 => x.Status != SupplierInvoiceStatusEnum.Paid
                 && x.OperationId == currentUserHelper.CurrentOperationId
-                && x.SupplierId == supplierId);
+                && (supplierId == null || x.SupplierId == supplierId));
 
             return supplierInvoices?.Sum(s => s.RemainingAmount) ?? 0;
 

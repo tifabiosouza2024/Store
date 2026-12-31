@@ -29,8 +29,12 @@ namespace FS.Store.WebAPI.Areas.Admin.Controllers
                 , status: status
                 , startDate: startDate
                 , endDate: endDate
-                , orderBy: q => q.OrderBy(o => o.CreatedAt)
+                , orderBy: q => q.OrderByDescending(o => o.CreatedAt)
                 , dynamicSorts: sorts);
+
+            IEnumerable<Supplier>? suppliers = await supplierService.GetAllAsync();
+
+            decimal totalAmountDue = await supplierInvoiceService.GetTotalOpenInvoicesAmountAsync(supplierId);
 
             var vm = new SupplierInvoiceIndexViewModel()
             {
@@ -39,7 +43,14 @@ namespace FS.Store.WebAPI.Areas.Admin.Controllers
                 EndDate = endDate,
                 Period = period,
                 Search = search,
-                Status = status
+                Status = status,
+                TotalAmountDue = totalAmountDue,
+                SupplierId = supplierId,
+                Suppliers = suppliers?.Select(s => new SelectListItem
+                {
+                    Value = s.Id.ToString(),
+                    Text = s.TradeName
+                }) ?? []
             };
             return View(vm);
         }

@@ -10,7 +10,7 @@ namespace FS.Store.Core.Interfaces
 
         Task<IEnumerable<SupplierInvoice>?> GetOldestOpenInvoiceAsync(long supplierId);
 
-        Task<decimal> GetTotalOpenInvoicesAmountAsync(long supplierId);
+        Task<decimal> GetTotalOpenInvoicesAmountAsync(long? supplierId);
 
         Task<Pagination<SupplierInvoice>> GetAllPagedAsync(int? currentPage
             , int? qttPerPage

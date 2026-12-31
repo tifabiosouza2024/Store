@@ -11,6 +11,10 @@ namespace FS.Store.Model.Enums
     /// </summary>
     public enum SupplierInvoiceStatusEnum
     {
+        [Comment("Devendo")]
+        [Display(Name = "Devendo")]
+        Owe = -1,
+
         [Comment("Aberto")]
         [Display(Name = "Aberto")]
         Open = 1,

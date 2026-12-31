@@ -1,6 +1,7 @@
 ﻿using FS.Store.Model.Elements;
 using FS.Store.Model.Entity;
 using FS.Store.Model.Enums;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace FS.Store.WebAPI.Areas.Admin.ViewModels
 {
@@ -12,5 +13,10 @@ namespace FS.Store.WebAPI.Areas.Admin.ViewModels
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
         public DatePeriodEnum? Period { get; set; }
+        public decimal TotalAmountDue { get; set; }
+
+        public long? SupplierId { get; set; }
+        public IEnumerable<SelectListItem> Suppliers { get; set; } = [];
+
     }
 }

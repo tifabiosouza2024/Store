@@ -75,6 +75,7 @@ document.getElementById('applyTableChanges')?.addEventListener('click', function
     const userId = document.getElementById('UserId')?.value;
     const search = document.getElementById('Search')?.value;
     const status = document.getElementById('Status')?.value;
+    const supplierId = document.getElementById('SupplierId')?.value;
 
     if (period)
         params.set('Period', period);
@@ -105,6 +106,11 @@ document.getElementById('applyTableChanges')?.addEventListener('click', function
         params.set('Status', status)
     else
         params.delete('Status');
+
+    if (supplierId)
+        params.set('SupplierId', supplierId)
+    else
+        params.delete('SupplierId');
 
     params.set('page', '1');
 
